@@ -77,13 +77,9 @@ $dadosBI = obterDadosDashboardBI();
                         </div>
 
                         <div class="pbi-stock-alert-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <form action="<?= url('scripts/disparar_alerta.php') ?>" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Deseja enviar o relatório consolidado de alertas para seu e-mail agora?')">
-                                <?= campoCSRF() ?>
-                                <input type="hidden" name="origem" value="<?= url('index.php') ?>">
-                                <button type="submit" class="pbi-btn" style="background:#00704A; color:#ffffff; border:none; cursor:pointer;" title="Enviar relatório gerencial de alertas por e-mail">
-                                    <span>📧</span> Notificar Gestor por E-mail
-                                </button>
-                            </form>
+                            <button type="button" class="pbi-btn" style="background:#00704A; color:#ffffff; border:none; cursor:pointer;" onclick="abrirModalNotificarGestor('<?= url('index.php') ?>')" title="Escolher destinatário e enviar relatório gerencial de alertas por e-mail">
+                                <span>📧</span> Notificar Gestor por E-mail
+                            </button>
                             <a href="<?= url('modulos/movimentos/movimento.php') ?>" class="pbi-btn pbi-btn-stock-entry" title="Registrar entrada de produtos para repor estoque">
                                 <span>📥</span> Repor Estoque
                             </a>

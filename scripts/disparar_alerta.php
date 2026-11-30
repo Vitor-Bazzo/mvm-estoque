@@ -27,7 +27,19 @@ if (!validarTokenCSRF()) {
 }
 
 $idUsuario = obterIdUsuarioLogado();
-$emailDestino = !empty($_POST['emailDestino']) ? trim($_POST['emailDestino']) : ($_SESSION['emailUsuario'] ?? null);
+$origem = !empty($_POST['origem']) ? $_POST['origem'] : url('index.php');
+$emailInformado = trim($_POST['emailDestino'] ?? '');
+
+if ($emailInformado !== '' && !filter_var($emailInformado, FILTER_VALIDATE_EMAIL)) {
+    $_SESSION['flash_dashboard'] = [
+        'tipo'  => 'erro',
+        'texto' => '⚠️ Informe um endereço de e-mail válido para o destinatário.'
+    ];
+    header("Location: {$origem}");
+    exit;
+}
+
+$emailDestino = $emailInformado !== '' ? $emailInformado : ($_SESSION['emailUsuario'] ?? null);
 
 $resultado = enviarRelatorioAlertasEstoque($idUsuario, $emailDestino, true);
 
@@ -43,6 +55,5 @@ if ($resultado['sucesso']) {
     ];
 }
 
-$origem = !empty($_POST['origem']) ? $_POST['origem'] : url('index.php');
 header("Location: {$origem}");
 exit;

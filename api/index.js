@@ -12,7 +12,8 @@ const {
   handleCriarConta,
   handleEsqueciSenha,
   handleRedefinirSenha,
-  handlePlanos
+  handlePlanos,
+  handlePerfil
 } = require('../lib/mvm_pages_auth');
 const {
   handleDashboard,
@@ -174,6 +175,8 @@ module.exports = async (req, res) => {
     result = { redirect: '/modulos/auth/login.php' };
   } else if (basename === 'planos.php' || basename === 'planos') {
     result = await handlePlanos(req, body, db, session);
+  } else if (basename === 'perfil.php' || basename === 'perfil') {
+    result = await handlePerfil(req, body, db, session);
   } else if (['produto.php', 'produto_editar.php', 'produto_excluir.php'].includes(basename)) {
     result = await handleProdutos(req, body, query, db, session, basename);
   } else if (['cliente.php', 'cliente_editar.php', 'cliente_excluir.php'].includes(basename)) {

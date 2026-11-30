@@ -158,13 +158,9 @@ require_once __DIR__ . "/../../templates/header.php";
             <a href="<?= url('exportacao/relatorio_inventario_excel.php') ?>" class="btn-secondary" title="Baixar planilha de Contagem de Estoque Físico com fórmulas (.xlsx)">
                 <span>📊</span> Inventário (.xlsx)
             </a>
-            <form action="<?= url('scripts/disparar_alerta.php') ?>" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Deseja enviar o relatório de estoque crítico e validades para seu e-mail agora?')">
-                <?= campoCSRF() ?>
-                <input type="hidden" name="origem" value="<?= url('modulos/produtos/produto.php') ?>">
-                <button type="submit" class="btn-secondary" title="Enviar relatório gerencial de alertas por e-mail">
-                    <span>📧</span> Alertas por E-mail
-                </button>
-            </form>
+            <button type="button" class="btn-secondary" onclick="abrirModalNotificarGestor('<?= url('modulos/produtos/produto.php') ?>')" title="Escolher destinatário e enviar relatório gerencial de alertas por e-mail">
+                <span>📧</span> Alertas por E-mail
+            </button>
             <button type="button" id="btnExportarExcel" class="btn-secondary" title="Exportar tabela atual para planilha Excel">
                 <span>📊</span> Excel
             </button>

@@ -116,6 +116,10 @@ $paginaAtual = basename($_SERVER['PHP_SELF']);
                 </a>
 
                 <span class="nav-label">Institucional</span>
+                <a href="<?= url('modulos/auth/perfil.php') ?>" class="<?= $paginaAtual === 'perfil.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">Meu Perfil</span>
+                </a>
                 <a href="<?= url('modulos/planos/planos.php') ?>" class="<?= $paginaAtual === 'planos.php' ? 'active' : '' ?>">
                     <span class="nav-icon">💎</span>
                     <span class="nav-text">Planos &amp; Assinatura</span>
@@ -151,11 +155,11 @@ $paginaAtual = basename($_SERVER['PHP_SELF']);
                 ?>
                 <div class="user-profile-card">
                     <div class="user-info">
-                        <div class="user-avatar" title="<?= htmlspecialchars($_SESSION['usuarioLogado']) ?>">
+                        <a href="<?= url('modulos/auth/perfil.php') ?>" class="user-avatar" style="text-decoration:none;" title="Editar perfil de <?= htmlspecialchars($_SESSION['usuarioLogado']) ?>">
                             <?= strtoupper(substr($_SESSION['usuarioLogado'], 0, 1)) ?>
-                        </div>
+                        </a>
                         <div class="user-names">
-                            <div class="user-name-title" title="<?= htmlspecialchars($_SESSION['emailUsuario'] ?? '') ?>"><?= htmlspecialchars($_SESSION['usuarioLogado']) ?></div>
+                            <a href="<?= url('modulos/auth/perfil.php') ?>" class="user-name-title" style="text-decoration:none; color:inherit; display:block;" title="Editar perfil (<?= htmlspecialchars($_SESSION['emailUsuario'] ?? '') ?>)"><?= htmlspecialchars($_SESSION['usuarioLogado']) ?> <span style="font-size:10px; opacity:0.75;">✏️</span></a>
                             <div class="user-role" style="display: flex; align-items: center; gap: 5px;">
                                 <span><?= htmlspecialchars($_SESSION['roleUsuario'] ?? ((strtolower($_SESSION['usuarioLogado']) === 'admin') ? 'Administrador' : 'Operador')) ?></span>
                                 <a href="<?= url('modulos/planos/planos.php') ?>" style="color: <?= $corPlano ?>; font-weight: 800; font-size: 9.5px; text-decoration: none;" title="Plano Ativo (Clique para gerenciar)">
