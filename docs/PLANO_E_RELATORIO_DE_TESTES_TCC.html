@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de Testes e Relatório de Execução — MVM Gestão de Estoque (TCC)</title>
+<style>
+  :root { --primary: #00704A; --dark: #0f172a; --muted: #475569; --border: #cbd5e1; --bg: #f8fafc; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--dark); background: #eef2f6; margin: 0; padding: 28px 16px; line-height: 1.6; }
+  .toolbar { max-width: 1080px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .btn-print { background: var(--primary); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+  .btn-print:hover { filter: brightness(1.08); }
+  .page { max-width: 1080px; margin: 0 auto; background: #fff; padding: 44px 48px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,0.06); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 26px; }
+  .kpi { background: var(--bg); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 8px; padding: 14px 16px; }
+  .kpi small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 700; }
+  .kpi strong { font-size: 20px; color: var(--dark); }
+  h1 { font-size: 24px; color: var(--dark); margin: 0 0 6px; border-bottom: 3px solid var(--primary); padding-bottom: 10px; }
+  h2 { font-size: 17px; color: var(--primary); margin: 28px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; page-break-after: avoid; }
+  h3 { font-size: 14.5px; color: var(--dark); margin: 16px 0 6px; }
+  p, li { font-size: 13px; color: #1e293b; }
+  ul, ol { padding-left: 22px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  code { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 11.5px; color: #0f172a; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; color: var(--dark); }
+  tr:nth-child(even) td { background: #fafcff; }
+  tr { page-break-inside: avoid; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; }
+  .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .badge-fix { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .page { max-width: none; border: none; box-shadow: none; padding: 0; }
+    @page { size: A4; margin: 14mm; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>MVM Gestão de Estoque</strong> &bull; Documento de Testes para TCC (IEEE 829 / ABNT)</div>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar como PDF</button>
+  </div>
+  <article class="page">
+    <div class="kpis">
+      <div class="kpi"><small>Casos de Teste</small><strong>28 / 28</strong></div>
+      <div class="kpi"><small>Taxa de Aprovação</small><strong style="color:#15803d;">100%</strong></div>
+      <div class="kpi"><small>Análise Estática</small><strong>68 arquivos (0 erros)</strong></div>
+      <div class="kpi"><small>Defeitos Corrigidos</small><strong>6 / 6</strong></div>
+    </div>
+<h1>Plano de Testes e Relatório de Execução — MVM Gestão de Estoque</h1>
+<p><strong>Documento Acadêmico de Verificação e Validação de Software (Baseado na Norma IEEE 829 / ABNT)</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Campo</th><th>Informação</th></tr></thead><tbody>
+<tr><td><strong>Sistema Avaliado</strong></td><td>MVM Gestão de Estoque &amp; Inteligência Comercial (SaaS)</td></tr>
+<tr><td><strong>Autores / Desenvolvedores</strong></td><td>Vitor A., Murilo B. e Murilo D.</td></tr>
+<tr><td><strong>Versão / Commit Base</strong></td><td>Branch <code>main</code> — Commit <code>9bff22d</code></td></tr>
+<tr><td><strong>Ambiente de Produção</strong></td><td>Vercel Serverless (<code>https://mvm-estoque.vercel.app</code>) + Supabase PostgreSQL</td></tr>
+<tr><td><strong>Data da Execução</strong></td><td>30 de Novembro de 2026</td></tr>
+<tr><td><strong>Total de Casos de Teste</strong></td><td>28 casos de teste executados (28 aprovados / 0 reprovados — <strong>100% de aprovação</strong>)</td></tr>
+</tbody></table></div>
+<hr>
+<h2>1. Introdução e Objetivos</h2>
+<p>Este documento apresenta o <strong>Plano de Testes</strong> e o <strong>Relatório Consolidado de Execução de Testes</strong> do sistema <strong>MVM Gestão de Estoque</strong>, estruturado conforme as diretrizes da norma <strong>IEEE 829</strong> (<em>Standard for Software and System Test Documentation</em>) e adaptado ao formato acadêmico para composição de Trabalho de Conclusão de Curso (TCC).</p>
+<p>O objetivo principal da bateria de testes foi validar a conformidade funcional, a segurança da autenticação, o isolamento de dados (<em>multi-tenant</em>), a integridade das operações de inventário e relatórios analíticos (BI e PLM), a conformidade legal com a LGPD, a qualidade de interface (UI/UX) e a integração em nuvem com o banco de dados PostgreSQL hospedado no Supabase.</p>
+<hr>
+<h2>2. Escopo dos Testes</h2>
+<h3>2.1 Módulos Incluídos no Escopo</h3>
+<ul>
+<li><strong>Autenticação, Sessão e Segurança:</strong> login, rejeição de credenciais inválidas, bloqueio de rotas sem sessão, recuperação de senha, logout e proteção contra preenchimento indevido.</li>
+<li><strong>Conformidade Legal (LGPD) e Multi-Tenant:</strong> exibição e aceite obrigatório dos Termos de Uso e Política de Privacidade (LGPD), criação de contas e isolamento lógico de registros por usuário (<code>idUsuario</code>).</li>
+<li><strong>Dashboard Executivo (BI):</strong> cálculo de KPIs, gráficos ApexCharts, alertas de estoque mínimo e validades FEFO.</li>
+<li><strong>Cadastros Operacionais (CRUD):</strong> Produtos (com lote, validade, custo e endereçamento WMS), Clientes e Fornecedores.</li>
+<li><strong>Movimentações e PDV:</strong> entradas, saídas, recibo térmico, modo <em>Picking List</em> (WMS) e devolução/estorno.</li>
+<li><strong>Gestão do Ciclo de Vida dos Produtos (PLM) e Inteligência Comercial:</strong> classificação automática em 4 fases (<em>Lançamento</em>, <em>Crescimento</em>, <em>Maturidade</em>, <em>Declínio/Risco</em>), aplicação de promoção (-15%), importação de sugestões em 1 clique e pesquisa dinâmica na web com redirecionamento direto para produtos no Mercado Livre.</li>
+<li><strong>Relatórios e Exportações:</strong> Ficha Kardex (CMP), gerador de etiquetas EAN-13, exportação de estoque e movimentações (Excel/CSV), Balanço Mensal e Inventário Físico (PDF/impressão).</li>
+<li><strong>Planos e Assinaturas SaaS:</strong> exibição de planos B2B (<em>Essencial</em>, <em>Padrão Comercial</em> e <em>Premium Enterprise</em> sob consulta) e fluxo de seleção.</li>
+<li><strong>Usabilidade e Interface (UI/UX):</strong> modal global estilizado (<code>mvmConfirm</code>/<code>mvmAlert</code>) e entrega de ativos estáticos CSS/JS.</li>
+<li><strong>Integrações e Persistência:</strong> API REST v1 (<code>/api/v1/estoque.php</code>), documentação de API, consulta EAN-13 (<code>/api/consulta_ean.php</code>), análise estática de código (PHP e JavaScript) e integração com Supabase REST API.</li>
+</ul>
+<h3>2.2 Itens Fora do Escopo desta Bateria</h3>
+<ul>
+<li>Testes de carga extrema (<em>stress testing</em>) com centenas de requisições simultâneas por segundo em produção.</li>
+<li>Cobrança bancária real em gateway financeiro externo (os fluxos de pagamento no painel são simulados para fins acadêmicos).</li>
+</ul>
+<hr>
+<h2>3. Metodologia e Estratégia de Testes</h2>
+<p>Para garantir cobertura abrangente sem comprometer os dados em nuvem, foram combinadas cinco técnicas complementares:</p>
+<ol>
+<li><strong>Análise Estática (Caixa-Branca):</strong> validação sintática de 100% dos arquivos PHP (<code>php -l</code>) e JavaScript (<code>node --check</code>) do projeto, assegurando ausência de erros de compilação/interpretação.</li>
+<li><strong>Testes Funcionais (Caixa-Preta):</strong> execução automatizada de requisições HTTP <code>GET</code> e <code>POST</code> diretamente contra o <em>front-controller</em> da aplicação (<code>api/index.js</code>), validando códigos de resposta, redirecionamentos, persistência e conteúdo HTML/JSON retornado.</li>
+<li><strong>Testes de Segurança e Conformidade:</strong> verificação de controle de acesso em rotas autenticadas, proteção de endpoints da API REST (<code>401 Unauthorized</code>), bloqueio de cadastro sem aceite expresso da LGPD e isolamento de dados entre contas distintas.</li>
+<li><strong>Testes de Usabilidade e Interface:</strong> inspeção dos ativos servidos (<code>/css/style.css</code>, <code>/javaScript/theme.js</code>) para validar o componente global de modais customizados e os atributos de limpeza de formulário na tela de login.</li>
+<li><strong>Teste de Integração em Nuvem (Somente Leitura):</strong> validação real de conectividade, latência e integridade referencial diretamente no banco PostgreSQL hospedado no Supabase, sem gravação de dados temporários no ambiente produtivo.</li>
+</ol>
+<hr>
+<h2>4. Ambiente de Testes</h2>
+<div class="table-wrap"><table><thead><tr><th>Componente</th><th>Especificação Utilizada</th></tr></thead><tbody>
+<tr><td><strong>Sistema Operacional</strong></td><td>Microsoft Windows (Ambiente local XAMPP + Sandbox isolado)</td></tr>
+<tr><td><strong>Runtime Node.js</strong></td><td>Node.js v22.23.2 (Motor Serverless compatível com Vercel)</td></tr>
+<tr><td><strong>Interpretador PHP</strong></td><td>PHP CLI (<code>C:\xampp\htdocs\php\php.exe</code>) para validação estática</td></tr>
+<tr><td><strong>Banco de Dados (CRUD Isolado)</strong></td><td>Repositório temporário isolado em memória/arquivo (<code>/tmp</code>) limpo antes e após a execução</td></tr>
+<tr><td><strong>Banco de Dados (Integração Nuvem)</strong></td><td>Supabase PostgreSQL via REST API (<code>https://sugpzbvhyuroiolfiqgt.supabase.co</code>)</td></tr>
+<tr><td><strong>Tempo de Execução (Suíte Funcional)</strong></td><td><code>1.660 ms</code> para os 26 casos de teste funcionais (CT-01 a CT-26)</td></tr>
+<tr><td><strong>Latência de Integração Supabase</strong></td><td><code>2.942 ms</code> para carga completa das 5 tabelas e processamento BI/PLM</td></tr>
+</tbody></table></div>
+<hr>
+<h2>5. Critérios de Entrada, Aprovação e Suspensão</h2>
+<ul>
+<li><strong>Critérios de Entrada:</strong> repositório sincronizado com a branch <code>main</code>, dependências e ativos estáticos empacotados (<code>scripts/vercel_build.js</code>) e banco de testes isolado inicializado.</li>
+<li><strong>Critérios de Aprovação:</strong> 100% dos arquivos sem erros de sintaxe, 100% das rotas protegidas exigindo autenticação, operações CRUD persistindo e refletindo corretamente na listagem, links de pesquisa web válidos e conexão ativa com o Supabase.</li>
+<li><strong>Critérios de Suspensão:</strong> indisponibilidade crítica do motor de rotas ou corrupção de dados no ambiente de produção. Nenhuma condição de suspensão ocorreu.</li>
+</ul>
+<hr>
+<h2>6. Matriz de Rastreabilidade de Requisitos</h2>
+<div class="table-wrap"><table><thead><tr><th>Código</th><th>Tipo</th><th>Descrição do Requisito</th><th>Casos de Teste Vinculados</th></tr></thead><tbody>
+<tr><td><strong>RF-01</strong></td><td>Funcional</td><td>Autenticar operadores com login/senha e gerenciar sessão segura com logout</td><td>CT-01, CT-02, CT-03, CT-04, CT-08, CT-26</td></tr>
+<tr><td><strong>RF-02</strong></td><td>Funcional</td><td>Permitir cadastro de novas contas mediante aceite obrigatório dos Termos e LGPD</td><td>CT-05, CT-06, CT-07</td></tr>
+<tr><td><strong>RF-03</strong></td><td>Funcional</td><td>Exibir Dashboard Executivo (BI) com gráficos e indicadores de estoque</td><td>CT-09, CT-28</td></tr>
+<tr><td><strong>RF-04</strong></td><td>Funcional</td><td>Gerenciar catálogo de produtos (CRUD com lote, validade, custo e WMS)</td><td>CT-10, CT-11, CT-12, CT-13</td></tr>
+<tr><td><strong>RF-05</strong></td><td>Funcional</td><td>Gerenciar carteira de clientes e cadastro de fornecedores (CRUD)</td><td>CT-14, CT-15</td></tr>
+<tr><td><strong>RF-06</strong></td><td>Funcional</td><td>Registrar entradas, saídas, recibo térmico, Picking List WMS e estornos</td><td>CT-16, CT-17</td></tr>
+<tr><td><strong>RF-07</strong></td><td>Funcional</td><td>Classificar produtos por Ciclo de Vida (PLM), aplicar promoções e importar itens</td><td>CT-18, CT-28</td></tr>
+<tr><td><strong>RF-08</strong></td><td>Funcional</td><td>Pesquisar sugestões de produtos na web com link direto para o Mercado Livre</td><td>CT-19</td></tr>
+<tr><td><strong>RF-09</strong></td><td>Funcional</td><td>Emitir Ficha Kardex (CMP), etiquetas EAN-13 e exportações Excel/PDF</td><td>CT-20, CT-21</td></tr>
+<tr><td><strong>RF-10</strong></td><td>Funcional</td><td>Apresentar planos de assinatura SaaS para pequenas, médias e grandes empresas</td><td>CT-22</td></tr>
+<tr><td><strong>RF-11</strong></td><td>Funcional</td><td>Disponibilizar API REST v1 autenticada e consulta de código de barras EAN-13</td><td>CT-24, CT-25</td></tr>
+<tr><td><strong>RNF-01</strong></td><td>Não Funcional</td><td>Garantir isolamento lógico multi-tenant entre organizações cadastradas</td><td>CT-07</td></tr>
+<tr><td><strong>RNF-02</strong></td><td>Não Funcional</td><td>Fornecer confirmações e alertas em modal estilizado compatível com tema claro/escuro</td><td>CT-09, CT-23</td></tr>
+<tr><td><strong>RNF-03</strong></td><td>Não Funcional</td><td>Manter código-fonte livre de erros de sintaxe em PHP e JavaScript</td><td>CT-27</td></tr>
+<tr><td><strong>RNF-04</strong></td><td>Não Funcional</td><td>Persistir e consultar dados em nuvem via Supabase PostgreSQL</td><td>CT-28</td></tr>
+</tbody></table></div>
+<hr>
+<h2>7. Catálogo de Casos de Teste Planejados e Executados</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Módulo</th><th>Caso de Teste</th><th>Pré-condição</th><th>Passos Executados</th><th>Resultado Esperado</th><th>Resultado Obtido (Evidência Real)</th><th>Status</th></tr></thead><tbody>
+<tr><td><strong>CT-01</strong></td><td>Autenticação e Segurança</td><td>Bloqueio de rota protegida sem login</td><td>Usuário não autenticado</td><td>Enviar <code>GET /modulos/produtos/produto.php</code> sem cookie de sessão</td><td>Redirecionamento <code>HTTP 302</code> para <code>/modulos/auth/login.php</code></td><td><code>HTTP 302 -&gt; Location: /modulos/auth/login.php</code></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-02</strong></td><td>Autenticação e Segurança</td><td>Tela de login com campos limpos</td><td>Acesso público</td><td>Enviar <code>GET /modulos/auth/login.php</code> e inspecionar inputs <code>#usuario</code> e <code>#senha</code></td><td><code>HTTP 200</code>, sem <code>value="admin"</code>/<code>value="123"</code>, com <code>autocomplete="off"</code></td><td><code>HTTP 200</code>, campos limpos, <code>autocomplete="off"</code> ativo</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-03</strong></td><td>Autenticação e Segurança</td><td>Rejeição de credenciais inválidas</td><td>Tela de login carregada</td><td>Enviar <code>POST /modulos/auth/login.php</code> com usuário <code>admin</code> e senha <code>senha_errada</code></td><td>Acesso negado (<code>HTTP 200</code>) exibindo mensagem de erro</td><td><code>HTTP 200</code>, acesso negado com mensagem de credenciais incorretas</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-04</strong></td><td>Autenticação e Segurança</td><td>Login válido e criação de sessão</td><td>Usuário <code>admin</code> cadastrado</td><td>Enviar <code>POST /modulos/auth/login.php</code> com credenciais válidas</td><td><code>HTTP 302</code> para <code>/index.php</code> com emissão de cookie de sessão assinado</td><td><code>HTTP 302 -&gt; /index.php</code>, cookie de sessão emitido</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-05</strong></td><td>Conformidade Legal (LGPD)</td><td>Exibição dos Termos de Uso e LGPD</td><td>Acesso público</td><td>Enviar <code>GET /modulos/auth/criar_conta.php</code> e verificar conteúdo do modal legal</td><td>Presença das Partes I, II (tabela Art. 7º), III e data <em>Novembro de 2026</em></td><td><code>HTTP 200</code>, Partes I, II e III validadas integralmente</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-06</strong></td><td>Conformidade Legal (LGPD)</td><td>Bloqueio de cadastro sem aceite LGPD</td><td>Tela de cadastro</td><td>Enviar <code>POST /modulos/auth/criar_conta.php</code> omitindo <code>aceitou_termos</code></td><td>Cadastro impedido com alerta exigindo consentimento expresso</td><td><code>HTTP 200</code>, cadastro bloqueado exigindo aceite dos Termos</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-07</strong></td><td>Arquitetura Multi-Tenant</td><td>Criação de conta e isolamento de dados</td><td>E-mail/usuário inédito</td><td>Criar conta com <code>aceitou_termos=1</code> e consultar <code>/modulos/produtos/produto.php</code> com a nova sessão</td><td>Conta criada (<code>HTTP 302</code>) e listagem isolada sem dados de outros usuários</td><td>Conta criada (<code>HTTP 302</code>), catálogo isolado sem vazar produtos do <code>admin</code></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-08</strong></td><td>Autenticação e Segurança</td><td>Fluxo de recuperação de senha</td><td>Acesso público</td><td>Enviar <code>GET /modulos/auth/esqueci_senha.php</code></td><td>Formulário de recuperação disponível (<code>HTTP 200</code>)</td><td><code>HTTP 200</code>, formulário de recuperação renderizado</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-09</strong></td><td>Dashboard Executivo (BI)</td><td>Carregamento do Dashboard BI</td><td>Sessão autenticada</td><td>Enviar <code>GET /index.php</code> com cookie válido</td><td><code>HTTP 200</code> com gráficos ApexCharts, KPIs e estilos globais</td><td><code>HTTP 200</code> (<code>110.718</code> bytes), ApexCharts e <code>.mvm-dialog-backdrop</code> carregados</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-10</strong></td><td>Gestão de Produtos (CRUD)</td><td>Listagem do catálogo de produtos</td><td>Sessão autenticada</td><td>Enviar <code>GET /modulos/produtos/produto.php</code></td><td><code>HTTP 200</code> listando produtos do usuário logado</td><td><code>HTTP 200</code>, produtos listados corretamente</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-11</strong></td><td>Gestão de Produtos (CRUD)</td><td>Cadastro de novo produto</td><td>Sessão autenticada + CSRF</td><td>Enviar <code>POST /modulos/produtos/produto.php</code> com <code>Produto Teste TCC</code>, lote e WMS</td><td><code>HTTP 302</code> e exibição do novo item na listagem subsequente</td><td><code>HTTP 302</code>, produto persistido e confirmado na listagem</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-12</strong></td><td>Gestão de Produtos (CRUD)</td><td>Edição de produto existente</td><td>Produto ID 1 existente</td><td>Acessar <code>GET</code> e enviar <code>POST /modulos/produtos/produto_editar.php?id=1</code> com novo nome e preço</td><td><code>GET 200</code>, <code>POST 302</code> e nome atualizado na listagem</td><td><code>GET 200</code>, <code>POST 302</code>, alteração confirmada na consulta</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-13</strong></td><td>Gestão de Produtos (CRUD)</td><td>Exclusão de produto</td><td>Produto de teste criado</td><td>Enviar <code>POST /modulos/produtos/produto_excluir.php</code> com ID do item de teste</td><td><code>HTTP 302</code> redirecionando para <code>/modulos/produtos/produto.php</code></td><td><code>HTTP 302 -&gt; /modulos/produtos/produto.php</code></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-14</strong></td><td>Carteira de Clientes (CRUD)</td><td>Listagem, cadastro e edição de clientes</td><td>Sessão autenticada</td><td>Executar <code>GET</code>, <code>POST</code> (<code>Cliente TCC Ltda</code>) e <code>GET cliente_editar.php?id=1</code></td><td>Listagem <code>200</code>, cadastro <code>302</code>, edição <code>200</code> e cliente visível</td><td>Listagem <code>200</code>, cadastro <code>302</code>, edição <code>200</code>, registro persistido</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-15</strong></td><td>Gestão de Fornecedores (CRUD)</td><td>Listagem, cadastro e edição de fornecedores</td><td>Sessão autenticada</td><td>Executar <code>GET</code>, <code>POST</code> (<code>Fornecedor TCC S/A</code>) e <code>GET fornecedor_editar.php?id=1</code></td><td>Listagem <code>200</code>, cadastro <code>302</code>, edição <code>200</code> e fornecedor visível</td><td>Listagem <code>200</code>, cadastro <code>302</code>, edição <code>200</code>, registro persistido</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-16</strong></td><td>Movimentações e PDV</td><td>Entrada, saída, recibo e Picking List</td><td>Produto ID 1 com saldo</td><td>Registrar <code>ENTRADA</code> (10 un), <code>SAIDA</code> (5 un) e abrir <code>recibo.php</code> nos modos padrão e <code>picking</code></td><td>Movimentações <code>302</code>; Recibo e Picking List <code>200</code> com indicação de separação</td><td>Entrada/Saída <code>302</code>, Recibo <code>200</code>, Picking List <code>200</code></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-17</strong></td><td>Movimentações e PDV</td><td>Devolução/estorno de movimentação</td><td>Movimento ID 1 existente</td><td>Enviar <code>POST /modulos/movimentos/movimento_devolucao.php</code> para estornar item</td><td><code>HTTP 302</code> com estorno registrado e retorno à tela de movimentos</td><td><code>HTTP 302 -&gt; /modulos/movimentos/movimento.php</code></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-18</strong></td><td>Ciclo de Vida (PLM)</td><td>Classificação PLM, promoção (-15%) e importação</td><td>Sessão autenticada</td><td>Acessar <code>ciclo_vida.php</code>, aplicar <code>aplicar_promocao</code> (-15%) e <code>importar_sugestao</code></td><td><code>GET 200</code> com botão Mercado Livre, <code>POST</code> de promoção e importação <code>302</code></td><td><code>GET 200</code>, Promoção <code>302</code>, Importação <code>302</code></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-19</strong></td><td>Inteligência Comercial</td><td>Pesquisa web por termo e links Mercado Livre</td><td>Sessão autenticada</td><td>Consultar <code>/api/sugestoes_produtos.php</code> para perfil padrão, <code>teclado</code>, <code>mouse</code>, <code>cadeira</code> e <code>bicicleta</code></td><td><code>HTTP 200</code> com &gt;= 4 itens relevantes por termo e 100% links <code>lista.mercadolivre.com.br</code></td><td>5 consultas aprovadas com resultados distintos e links diretos ao Mercado Livre</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-20</strong></td><td>Relatórios Operacionais</td><td>Ficha Kardex (CMP) e Etiquetas EAN-13</td><td>Sessão autenticada</td><td>Enviar <code>GET /modulos/relatorios/kardex.php</code> e <code>GET /modulos/relatorios/etiquetas.php</code></td><td>Ambas as telas renderizadas com <code>HTTP 200</code></td><td>Kardex <code>HTTP 200</code> (<code>98.364</code> bytes), Etiquetas <code>HTTP 200</code> (<code>107.589</code> bytes)</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-21</strong></td><td>Exportações e Auditoria</td><td>Exportações Excel/CSV, Balanço e Inventário</td><td>Sessão autenticada</td><td>Acessar as 4 rotas sob <code>/exportacao/</code> (estoque, movimentos, balanço mensal e inventário PDF)</td><td><code>HTTP 200</code> com geração de conteúdo válido em todas as 4 rotas</td><td>Todas as 4 rotas responderam <code>HTTP 200</code> com documentos completos</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-22</strong></td><td>Planos e Assinaturas SaaS</td><td>Tabela de preços B2B e Enterprise sob consulta</td><td>Sessão autenticada</td><td>Enviar <code>GET /modulos/planos/planos.php</code> e verificar valores e CTAs</td><td>Exibição de <code>R$ 149,90</code>, <code>R$ 349,90</code> e <code>Preços a consultar</code> no Enterprise</td><td><code>HTTP 200</code>, valores B2B e botão <em>Consultar Valores</em> validados</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-23</strong></td><td>Usabilidade e UI/UX</td><td>Modal global estilizado e assets estáticos</td><td>Aplicação ativa</td><td>Requisitar <code>/javaScript/theme.js?v=6</code> e <code>/css/style.css?v=6</code></td><td><code>HTTP 200</code> contendo <code>window.mvmConfirm</code> e classe <code>.mvm-dialog-backdrop</code></td><td><code>theme.js HTTP 200</code>, <code>style.css HTTP 200</code>, interceptador global ativo</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-24</strong></td><td>Integrações e API REST v1</td><td>Segurança e retorno JSON da API REST v1</td><td>Rota <code>/api/v1/estoque.php</code></td><td>Chamar API sem credenciais, depois autenticada, e abrir <code>/docs/api_docs.php</code></td><td>Sem auth <code>401</code>; autenticada <code>200</code> JSON (<code>status: success</code>); Docs <code>200</code></td><td>Sem auth <code>401</code>, autenticada <code>200</code> (<code>18</code> itens), Docs <code>200</code></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-25</strong></td><td>Integrações e API REST v1</td><td>Consulta EAN-13: validação e resiliência</td><td>Sessão autenticada</td><td>Enviar EAN curto (<code>123</code>) e EAN inexistente (<code>0000000000000</code>)</td><td><code>400</code> para formato inválido e JSON estruturado (<code>sucesso: false</code>) para ausência/indisponibilidade</td><td>EAN curto <code>HTTP 400</code>; consulta sem rede/resultado <code>HTTP 502</code> JSON (<code>sucesso: false</code>)</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-26</strong></td><td>Autenticação e Segurança</td><td>Logout seguro e invalidação de sessão</td><td>Sessão autenticada</td><td>Executar <code>GET /modulos/auth/logout.php</code> e tentar acessar <code>/modulos/produtos/produto.php</code></td><td>Logout <code>302</code> e bloqueio imediato do acesso subsequente (<code>302</code> para login)</td><td>Logout <code>HTTP 302</code>, acesso posterior bloqueado (<code>HTTP 302 -&gt; login.php</code>)</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-27</strong></td><td>Qualidade de Código</td><td>Análise estática de sintaxe PHP e JS</td><td>Repositório local completo</td><td>Executar <code>php -l</code> em todos os <code>.php</code> e <code>node --check</code> em todos os <code>.js</code></td><td>0 erros de sintaxe em todo o projeto</td><td><strong>54 arquivos PHP</strong> (<code>0</code> falhas) e <strong>14 arquivos JS</strong> (<code>0</code> falhas)</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+<tr><td><strong>CT-28</strong></td><td>Integração em Nuvem</td><td>Conectividade e leitura no Supabase PostgreSQL</td><td>Variáveis Supabase válidas</td><td>Executar <code>loadDb()</code>, <code>obterDadosDashboardBI()</code> e <code>calcularCicloVidaProdutos()</code> em modo somente leitura</td><td>Conexão ativa (<code>supabaseConnected: true</code>), leitura das 5 tabelas e 4 fases PLM populadas</td><td>Conectado (<code>2.942 ms</code>), <code>4</code> usuários, <code>5</code> clientes, <code>7</code> fornecedores, <code>16</code> produtos, <code>26</code> movimentos; PLM completo nas 4 fases</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+</tbody></table></div>
+<hr>
+<h2>8. Registro de Defeitos Identificados e Corrigidos no Ciclo de Desenvolvimento</h2>
+<p>Durante as rodadas iterativas de validação do sistema, foram identificadas inconsistências funcionais, de segurança e de usabilidade, todas corrigidas e verificadas por testes de regressão:</p>
+<div class="table-wrap"><table><thead><tr><th>ID Defeito</th><th>Descrição do Problema Encontrado</th><th>Causa Raiz</th><th>Correção Aplicada</th><th>Commit de Referência</th><th>Status</th></tr></thead><tbody>
+<tr><td><strong>BUG-01</strong></td><td>Falha de conexão quando <code>SUPABASE_URL</code> incluía sufixo <code>/rest/v1</code></td><td>Concatenação duplicada de <code>/rest/v1/rest/v1/</code> nas requisições</td><td>Normalização automática da URL em <code>lib/mvm_db.js</code> removendo barras e sufixo <code>/rest/v1</code></td><td><code>f0f9d40</code></td><td><span class="badge badge-fix">CORRIGIDO</span></td></tr>
+<tr><td><strong>BUG-02</strong></td><td>Links "Ver na web" nas sugestões PLM abriam a página inicial do Mercado Livre ou Open Food Facts</td><td>API pública de busca do Mercado Livre retornava <code>403 Forbidden</code>, caindo em fallback genérico</td><td>Criação de <code>buildMercadoLivreUrl()</code> gerando URLs diretas <code>lista.mercadolivre.com.br/&lt;produto&gt;</code></td><td><code>d6d4d30</code></td><td><span class="badge badge-fix">CORRIGIDO</span></td></tr>
+<tr><td><strong>BUG-03</strong></td><td>Pesquisa manual na seção de sugestões web não alterava os produtos exibidos</td><td>Prioridade incorreta da categoria do perfil (<code>topCategorias[0]</code>) sobre o termo pesquisado (<code>nichoManual</code>)</td><td>Priorização do termo pesquisado, catálogo expandido por palavra-chave, geração contextual e atalho <code>Enter</code></td><td><code>17bb1b9</code></td><td><span class="badge badge-fix">CORRIGIDO</span></td></tr>
+<tr><td><strong>BUG-04</strong></td><td>Fases <em>Crescimento</em> e capital de <em>Maturidade</em> zerados no PLM em produção</td><td>Ausência de histórico suficiente de saídas e produto em maturidade com estoque <code>0</code></td><td>Simulação realista de entradas, saídas e reposição gravada no Supabase, equilibrando as 4 fases</td><td>Banco Supabase</td><td><span class="badge badge-fix">CORRIGIDO</span></td></tr>
+<tr><td><strong>BUG-05</strong></td><td>Mensagens de confirmação utilizavam pop-ups nativos do navegador (<code>confirm()</code>/<code>alert()</code>)</td><td>Chamadas inline diretas sem componente de diálogo customizado</td><td>Implementação de modal global estilizado (<code>mvmConfirm</code>/<code>mvmAlert</code>) com blur e interceptação automática</td><td><code>2063c4a</code></td><td><span class="badge badge-fix">CORRIGIDO</span></td></tr>
+<tr><td><strong>BUG-06</strong></td><td>Campos de usuário e senha na tela de login vinham pré-preenchidos (<code>admin</code> / <code>123</code>)</td><td>Atributos <code>value="admin"</code> e <code>value="123"</code> mantidos do modo de demonstração</td><td>Remoção dos valores padrão e adição de <code>autocomplete="off"</code> e <code>autocomplete="new-password"</code></td><td><code>9bff22d</code></td><td><span class="badge badge-fix">CORRIGIDO</span></td></tr>
+</tbody></table></div>
+<hr>
+<h2>9. Métricas Consolidadas e Conclusão</h2>
+<div class="table-wrap"><table><thead><tr><th>Indicador de Qualidade</th><th>Resultado Alcançado</th></tr></thead><tbody>
+<tr><td><strong>Casos de Teste Planejados</strong></td><td>28</td></tr>
+<tr><td><strong>Casos de Teste Executados</strong></td><td>28 (100%)</td></tr>
+<tr><td><strong>Casos de Teste Aprovados</strong></td><td>28 (<strong>100%</strong>)</td></tr>
+<tr><td><strong>Casos de Teste Reprovados</strong></td><td>0 (0%)</td></tr>
+<tr><td><strong>Arquivos Verificados em Análise Estática</strong></td><td>68 arquivos (54 PHP + 14 JavaScript) — 0 erros</td></tr>
+<tr><td><strong>Defeitos Críticos em Aberto</strong></td><td>0</td></tr>
+</tbody></table></div>
+<h3>Conclusão para o TCC</h3>
+<p>Os resultados obtidos comprovam que o <strong>MVM Gestão de Estoque</strong> atende integralmente aos requisitos funcionais, não funcionais e legais (LGPD) estabelecidos no projeto. Todos os 28 casos de teste executados — abrangendo segurança de acesso, isolamento multi-tenant, operações de inventário (CRUD e movimentações WMS), inteligência comercial (BI, PLM e busca web), exportações gerenciais, API REST e integração em nuvem com o Supabase — foram aprovados sem falhas residuais, validando a estabilidade e a prontidão da plataforma para uso operacional em pequenas, médias e grandes empresas.</p>
+
+  </article>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentação Funcional dos Módulos — MVM Gestão de Estoque (TCC)</title>
+<style>
+  :root { --primary: #00704A; --dark: #0f172a; --muted: #475569; --border: #cbd5e1; --bg: #f8fafc; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--dark); background: #eef2f6; margin: 0; padding: 28px 16px; line-height: 1.6; }
+  .toolbar { max-width: 1100px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .btn-print { background: var(--primary); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+  .btn-print:hover { filter: brightness(1.08); }
+  .page { max-width: 1100px; margin: 0 auto; background: #fff; padding: 44px 48px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,0.06); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 26px; }
+  .kpi { background: var(--bg); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 8px; padding: 14px 16px; }
+  .kpi small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 700; }
+  .kpi strong { font-size: 20px; color: var(--dark); }
+  h1 { font-size: 24px; color: var(--dark); margin: 0 0 6px; border-bottom: 3px solid var(--primary); padding-bottom: 10px; }
+  h2 { font-size: 17px; color: var(--primary); margin: 28px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; page-break-after: avoid; }
+  h3 { font-size: 14.5px; color: var(--dark); margin: 20px 0 6px; padding: 6px 10px; background: #f0fdf4; border-left: 4px solid var(--primary); border-radius: 4px; page-break-after: avoid; }
+  p, li { font-size: 13px; color: #1e293b; }
+  ul, ol { padding-left: 22px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  code { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 11.5px; color: #0f172a; }
+  .diagram-box { margin: 18px 0 24px; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; text-align: center; page-break-inside: avoid; }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-box figcaption { margin-top: 10px; font-size: 12px; color: var(--muted); font-style: italic; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.8px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; color: var(--dark); }
+  tr:nth-child(even) td { background: #fafcff; }
+  tr { page-break-inside: avoid; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .page { max-width: none; border: none; box-shadow: none; padding: 0; }
+    @page { size: A4; margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>MVM Gestão de Estoque</strong> &bull; Documentação Funcional dos Módulos (TCC)</div>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar como PDF</button>
+  </div>
+  <article class="page">
+    <div class="kpis">
+      <div class="kpi"><small>Módulos do Menu</small><strong>10 Funções</strong></div>
+      <div class="kpi"><small>Recursos Transversais</small><strong>5 Serviços</strong></div>
+      <div class="kpi"><small>Atores UML</small><strong>3 Perfis</strong></div>
+      <div class="kpi"><small>Arquitetura</small><strong>PHP + Node.js</strong></div>
+    </div>
+<h1>Documentação Funcional dos Módulos do Sistema — MVM Gestão de Estoque</h1>
+<p><strong>Especificação Completa das 10 Funções do Menu Lateral e Recursos Transversais (Padrão TCC / ABNT)</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Campo</th><th>Informação</th></tr></thead><tbody>
+<tr><td><strong>Sistema</strong></td><td>MVM Gestão de Estoque &amp; Inteligência Comercial (SaaS Multi-Tenant)</td></tr>
+<tr><td><strong>Autores / Desenvolvedores</strong></td><td>Vitor A., Murilo B. e Murilo D.</td></tr>
+<tr><td><strong>Arquitetura Híbrida</strong></td><td>PHP 8 (XAMPP Local) + Node.js Serverless (<code>api/index.js</code> na Vercel)</td></tr>
+<tr><td><strong>Banco de Dados</strong></td><td>PostgreSQL em Nuvem (Supabase REST API) e MySQL/MariaDB Local</td></tr>
+<tr><td><strong>Escopo do Documento</strong></td><td>10 Módulos Principais do Menu Lateral + 5 Recursos Transversais + Diagrama UML</td></tr>
+</tbody></table></div>
+<hr>
+<h2>1. Visão Geral e Diagrama de Casos de Uso (UML)</h2>
+<p>O sistema <strong>MVM Gestão de Estoque</strong> organiza suas operações em quatro grandes grupos no menu lateral (<strong>Visão Geral</strong>, <strong>Operações</strong>, <strong>Contatos</strong> e <strong>Institucional</strong>), complementados por serviços transversais de segurança, conformidade legal (LGPD), exportação gerencial e integração via API REST.</p>
+<ul>
+<li><strong>Diagrama vetorial de alta resolução:</strong> <code>docs/DIAGRAMA_CASOS_DE_USO_UML.svg</code></li>
+</ul>
+<figure class="diagram-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 860" width="1260" height="860" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <filter id="umlShadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <style>
+      .title { font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .sys-box { fill: #f8fafc; stroke: #00704A; stroke-width: 2.2; rx: 12; }
+      .sys-title { font-size: 14px; font-weight: 800; fill: #00704A; }
+      .grp-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.3; stroke-dasharray: 5,4; rx: 8; }
+      .grp-lbl { font-size: 11px; font-weight: 800; fill: #475569; text-transform: uppercase; letter-spacing: 0.04em; }
+      .uc { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.6; filter: url(#umlShadow); }
+      .uc-green { fill: #f0fdf4; stroke: #00704A; stroke-width: 1.6; filter: url(#umlShadow); }
+      .uc-amber { fill: #fffbeb; stroke: #d97706; stroke-width: 1.6; filter: url(#umlShadow); }
+      .uc-txt { font-size: 11px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .actor-line { stroke: #0f172a; stroke-width: 2.2; fill: none; stroke-linecap: round; }
+      .actor-lbl { font-size: 12px; font-weight: 800; fill: #0f172a; text-anchor: middle; }
+      .actor-sub { font-size: 10px; fill: #64748b; text-anchor: middle; }
+      .assoc { stroke: #475569; stroke-width: 1.4; fill: none; }
+      .ext-assoc { stroke: #d97706; stroke-width: 1.4; stroke-dasharray: 5,3; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Cabeçalho -->
+  <text x="630" y="34" text-anchor="middle" class="title">DIAGRAMA DE CASOS DE USO (UML) — MVM GESTÃO DE ESTOQUE</text>
+  <text x="630" y="54" text-anchor="middle" class="subtitle">Mapeamento das 10 Funções do Menu Lateral e Integrações Transversais do Sistema</text>
+  <line x1="35" y1="68" x2="1225" y2="68" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- Fronteira do Sistema -->
+  <rect x="230" y="88" width="790" height="740" class="sys-box"/>
+  <text x="252" y="114" class="sys-title">Sistema MVM Gestão de Estoque (SaaS Multi-Tenant)</text>
+
+  <!-- Agrupadores internos -->
+  <rect x="255" y="130" width="740" height="86" class="grp-box"/>
+  <text x="270" y="149" class="grp-lbl">Visão Geral &amp; Acesso</text>
+
+  <rect x="255" y="232" width="740" height="270" class="grp-box"/>
+  <text x="270" y="251" class="grp-lbl">Operações de Estoque, Logística (WMS/FEFO) e Inteligência (PLM)</text>
+
+  <rect x="255" y="518" width="740" height="92" class="grp-box"/>
+  <text x="270" y="537" class="grp-lbl">Contatos Comerciais</text>
+
+  <rect x="255" y="626" width="740" height="88" class="grp-box"/>
+  <text x="270" y="645" class="grp-lbl">Institucional &amp; Assinaturas SaaS</text>
+
+  <rect x="255" y="728" width="740" height="82" class="grp-box"/>
+  <text x="270" y="747" class="grp-lbl">Recursos Transversais, Exportações e APIs</text>
+
+  <!-- ================= ATOR 1: OPERADOR / EMPRESA (Esquerda) ================= -->
+  <g transform="translate(105, 340)">
+    <circle cx="0" cy="0" r="18" class="actor-line"/>
+    <line x1="0" y1="18" x2="0" y2="68" class="actor-line"/>
+    <line x1="-26" y1="36" x2="26" y2="36" class="actor-line"/>
+    <line x1="0" y1="68" x2="-22" y2="104" class="actor-line"/>
+    <line x1="0" y1="68" x2="22" y2="104" class="actor-line"/>
+    <text x="0" y="126" class="actor-lbl">Operador /</text>
+    <text x="0" y="141" class="actor-lbl">Empresa</text>
+    <text x="0" y="156" class="actor-sub">(Usuário Autenticado)</text>
+  </g>
+
+  <!-- ================= ATOR 2: VISITANTE (Esquerda Inferior) ================= -->
+  <g transform="translate(105, 625)">
+    <circle cx="0" cy="0" r="16" class="actor-line"/>
+    <line x1="0" y1="16" x2="0" y2="60" class="actor-line"/>
+    <line x1="-22" y1="32" x2="22" y2="32" class="actor-line"/>
+    <line x1="0" y1="60" x2="-18" y2="92" class="actor-line"/>
+    <line x1="0" y1="60" x2="18" y2="92" class="actor-line"/>
+    <text x="0" y="112" class="actor-lbl">Visitante</text>
+    <text x="0" y="127" class="actor-sub">(Novo Assinante)</text>
+  </g>
+
+  <!-- ================= ATOR 3: SISTEMAS EXTERNOS (Direita) ================= -->
+  <g transform="translate(1145, 420)">
+    <rect x="-68" y="-34" width="136" height="68" fill="#fffbeb" stroke="#d97706" stroke-width="2" rx="8"/>
+    <text x="0" y="-8" class="actor-lbl" fill="#92400e">&laquo;actor&raquo;</text>
+    <text x="0" y="10" class="actor-lbl">Sistemas Externos</text>
+    <text x="0" y="25" class="actor-sub">Supabase • ML • EAN • ERP</text>
+  </g>
+
+  <!-- ================= LINHAS DE ASSOCIAÇÃO ================= -->
+  <!-- Operador -> Casos de uso -->
+  <line x1="138" y1="365" x2="295" y2="182" class="assoc"/>
+  <line x1="138" y1="372" x2="295" y2="296" class="assoc"/>
+  <line x1="138" y1="380" x2="295" y2="374" class="assoc"/>
+  <line x1="138" y1="388" x2="295" y2="454" class="assoc"/>
+  <line x1="138" y1="400" x2="295" y2="572" class="assoc"/>
+  <line x1="138" y1="412" x2="295" y2="678" class="assoc"/>
+  <line x1="138" y1="422" x2="295" y2="778" class="assoc"/>
+
+  <!-- Visitante -> Cadastro / Planos / Mascote -->
+  <line x1="132" y1="645" x2="555" y2="182" class="assoc"/>
+  <line x1="132" y1="660" x2="295" y2="678" class="assoc"/>
+  <line x1="132" y1="670" x2="650" y2="678" class="assoc"/>
+
+  <!-- Sistemas Externos -> PLM Web / EAN / API REST / Supabase -->
+  <line x1="1077" y1="408" x2="945" y2="454" class="ext-assoc"/>
+  <line x1="1077" y1="420" x2="945" y2="296" class="ext-assoc"/>
+  <line x1="1077" y1="442" x2="945" y2="778" class="ext-assoc"/>
+
+  <!-- ================= ELIPSES DE CASOS DE USO ================= -->
+  <!-- Bloco 1: Visão Geral & Acesso -->
+  <ellipse cx="410" cy="182" rx="115" ry="23" class="uc-green"/>
+  <text x="410" y="186" class="uc-txt">UC01 — Consultar Dashboard BI</text>
+
+  <ellipse cx="670" cy="182" rx="120" ry="23" class="uc"/>
+  <text x="670" y="186" class="uc-txt">UC11 — Login, Cadastro &amp; LGPD</text>
+
+  <ellipse cx="892" cy="182" rx="84" ry="23" class="uc"/>
+  <text x="892" y="186" class="uc-txt">Recuperar Senha</text>
+
+  <!-- Bloco 2: Operações -->
+  <ellipse cx="415" cy="296" rx="120" ry="25" class="uc-green"/>
+  <text x="415" y="294" class="uc-txt">UC02 — Gerenciar Catálogo</text>
+  <text x="415" y="308" class="uc-txt" font-weight="400">(Produtos, Lote, FEFO, WMS)</text>
+
+  <ellipse cx="705" cy="296" rx="120" ry="25" class="uc-green"/>
+  <text x="705" y="294" class="uc-txt">UC03 — Vendas &amp; Movimento</text>
+  <text x="705" y="308" class="uc-txt" font-weight="400">(PDV, Recibo, Picking, Estorno)</text>
+
+  <ellipse cx="905" cy="296" rx="68" ry="23" class="uc-amber"/>
+  <text x="905" y="300" class="uc-txt">Busca EAN-13</text>
+
+  <ellipse cx="415" cy="374" rx="120" ry="25" class="uc-green"/>
+  <text x="415" y="372" class="uc-txt">UC04 — Auditar Ficha Kardex</text>
+  <text x="415" y="386" class="uc-txt" font-weight="400">(Histórico Cronológico / CMP)</text>
+
+  <ellipse cx="705" cy="374" rx="120" ry="25" class="uc-green"/>
+  <text x="705" y="372" class="uc-txt">UC05 — Etiquetas &amp; Barras</text>
+  <text x="705" y="386" class="uc-txt" font-weight="400">(Gôndola / Código EAN-13)</text>
+
+  <ellipse cx="445" cy="454" rx="150" ry="27" class="uc-green"/>
+  <text x="445" y="451" class="uc-txt">UC06 — Ciclo de Vida (PLM)</text>
+  <text x="445" y="465" class="uc-txt" font-weight="400">(4 Fases, Queima FEFO, Promoção -15%)</text>
+
+  <ellipse cx="795" cy="454" rx="150" ry="27" class="uc-amber"/>
+  <text x="795" y="451" class="uc-txt">Pesquisar Sugestões Web</text>
+  <text x="795" y="465" class="uc-txt" font-weight="400">(Mercado Livre + Importar em 1 Clique)</text>
+
+  <!-- Bloco 3: Contatos -->
+  <ellipse cx="440" cy="572" rx="145" ry="24" class="uc-green"/>
+  <text x="440" y="576" class="uc-txt">UC07 — Gerenciar Carteira de Clientes</text>
+
+  <ellipse cx="775" cy="572" rx="155" ry="24" class="uc-green"/>
+  <text x="775" y="576" class="uc-txt">UC08 — Fornecedores &amp; Cotação WhatsApp</text>
+
+  <!-- Bloco 4: Institucional -->
+  <ellipse cx="440" cy="678" rx="145" ry="24" class="uc"/>
+  <text x="440" y="682" class="uc-txt">UC09 — Planos &amp; Assinatura SaaS</text>
+
+  <ellipse cx="775" cy="678" rx="145" ry="24" class="uc"/>
+  <text x="775" y="682" class="uc-txt">UC10 — Conhecer Mascote Oficial</text>
+
+  <!-- Bloco 5: Transversais -->
+  <ellipse cx="410" cy="778" rx="120" ry="22" class="uc"/>
+  <text x="410" y="782" class="uc-txt">UC12 — Exportar Excel / PDF</text>
+
+  <ellipse cx="645" cy="778" rx="100" ry="22" class="uc"/>
+  <text x="645" y="782" class="uc-txt">Alertas por E-mail</text>
+
+  <ellipse cx="860" cy="778" rx="105" ry="22" class="uc-amber"/>
+  <text x="860" y="782" class="uc-txt">UC13 — API REST v1</text>
+</svg>
+<figcaption>Figura 1 — Diagrama de Casos de Uso (UML) dos módulos e integrações do MVM Gestão de Estoque.</figcaption></figure>
+<hr>
+<h2>2. Catálogo Detalhado das 10 Funções do Menu Lateral</h2>
+<h3>2.1 Visão Geral — <code>Dashboard BI</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> fornecer uma visão executiva em tempo real da saúde financeira e operacional do estoque, consolidando indicadores-chave de desempenho (KPIs), gráficos interativos e alertas críticos em uma única tela.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li>Cálculo de Faturamento Total, Custo da Mercadoria Vendida (CMV), Lucro Bruto, Margem Média e Valor Imobilizado em Estoque.</li>
+<li>Gráficos interativos via <strong>ApexCharts</strong> (faturamento diário, participação por categoria e ranking de produtos mais vendidos).</li>
+<li>Análise de <strong>Curva ABC (Pareto 80/20)</strong> para classificar os SKUs de maior impacto no faturamento.</li>
+<li>Painel de alertas automáticos para itens com saldo <code>&lt;= estoqueMinimo</code> e lotes próximos ao vencimento (controle <strong>FEFO</strong> — até 30 dias), com botão de disparo manual de relatório por e-mail.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>produto</code>, <code>movimento</code>, <code>fornecedor</code>, <code>cliente</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>index.php</code>, <code>config/dados_dashboard.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_core.js</code> (<code>handleDashboard</code>), <code>lib/mvm_db.js</code> (<code>obterDadosDashboardBI</code>)</li>
+</ul>
+<hr>
+<h3>2.2 Operações — <code>Catálogo de Produtos</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> centralizar o cadastro, consulta, edição e exclusão (CRUD) de todos os SKUs da empresa, com suporte a atributos logísticos avançados (WMS, lote, validade e EAN-13).</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li>Cadastro completo com nome, categoria, preço de venda, preço de custo (CMP), estoque inicial, estoque mínimo, código de barras EAN-13, endereço WMS (<code>Corredor-Prateleira-Nível</code>, padrão <code>A-01-01</code>), lote, data de validade, fornecedor e foto.</li>
+<li><strong>Autopreenchimento por EAN-13:</strong> consulta externa via <code>/api/consulta_ean.php</code> para agilizar o cadastro de produtos pelo código de barras.</li>
+<li><strong>Filtro instantâneo (Live Search):</strong> pesquisa dinâmica na tabela sem recarregar a página.</li>
+<li><strong>Isolamento Multi-Tenant:</strong> todas as consultas filtram rigorosamente por <code>idUsuario</code>.</li>
+<li>Botões de exportação direta do catálogo para Excel/CSV e Inventário Físico em PDF.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>produto</code>, <code>fornecedor</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/produtos/produto.php</code>, <code>modulos/produtos/produto_editar.php</code>, <code>modulos/produtos/produto_excluir.php</code>, <code>config/upload.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_core.js</code> (<code>handleProdutos</code>)</li>
+</ul>
+<hr>
+<h3>2.3 Operações — <code>Vendas &amp; Movimento</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> controlar todas as entradas (reposições/compras), saídas (vendas PDV) e devoluções/estornos de mercadorias, mantendo a integridade do saldo físico e financeiro.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li><strong>Carrinho Multi-Itens (PDV):</strong> permite agrupar vários produtos em um único pedido identificado por <code>codigoPedido</code>.</li>
+<li><strong>Validação de Estoque:</strong> bloqueia saídas superiores ao saldo físico disponível (<code>quantidade &gt;= 0</code>).</li>
+<li><strong>Snapshot Financeiro:</strong> grava <code>precoUnitario</code>, <code>custoUnitario</code> e <code>valorTotal</code> no momento da transação para preservar a precisão contábil histórica.</li>
+<li><strong>Recibo Térmico (80mm/A4) e Picking List WMS:</strong> gera comprovante de venda e ordem de separação logística indicando a posição WMS (<code>localizacao</code>) e o lote de cada item.</li>
+<li><strong>Estorno / Devolução:</strong> marca <code>dataDevolucao</code> na movimentação sem apagar o registro de auditoria e recompõe automaticamente o saldo do produto.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>movimento</code>, <code>produto</code>, <code>cliente</code>, <code>fornecedor</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/movimentos/movimento.php</code>, <code>modulos/movimentos/movimento_devolucao.php</code>, <code>modulos/movimentos/movimento_excluir.php</code>, <code>modulos/movimentos/recibo.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_extra.js</code> (<code>handleMovimentos</code>)</li>
+</ul>
+<hr>
+<h3>2.4 Operações — <code>Ficha Kardex</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> disponibilizar o livro contábil e de auditoria cronológica de cada produto, permitindo rastrear toda movimentação de entrada, saída e estorno com cálculo de Custo Médio Ponderado (CMP).</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li>Seleção de produto com filtro por período (data inicial e final).</li>
+<li>Exibição linha a linha de data/hora, documento (<code>codigoPedido</code>), tipo de operação (<code>ENTRADA</code>, <code>SAIDA</code>, <code>ESTORNO</code>), quantidade, valor total e observação.</li>
+<li>Histórico imutável de movimentações para fins de auditoria interna e conformidade (LGPD / rastreabilidade).</li>
+<li>Exportação direta da Ficha Kardex para Excel e versão formatada para impressão/PDF.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>movimento</code>, <code>produto</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/relatorios/kardex.php</code>, <code>exportacao/relatorio_kardex_excel.php</code>, <code>exportacao/relatorio_kardex_pdf.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_extra.js</code> (<code>handleKardex</code>), <code>lib/mvm_exports.js</code></li>
+</ul>
+<hr>
+<h3>2.5 Operações — <code>Etiquetas &amp; Barras</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> gerar e imprimir etiquetas de gôndola e identificação logística contendo código de barras EAN-13, preço, localização WMS e lote.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li>Seleção múltipla de produtos do catálogo para impressão em lote.</li>
+<li>Opções de layout de impressão (ex.: <em>Padrão Gôndola — 3 por linha</em>).</li>
+<li>Renderização vetorial de códigos de barras prontos para leitura óptica em leitores de PDV.</li>
+<li>Folha de estilo otimizada <code>@media print</code> ocultando menus e rodapés na impressão.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>produto</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/relatorios/etiquetas.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_extra.js</code> (<code>handleEtiquetas</code>)</li>
+</ul>
+<hr>
+<h3>2.6 Operações — <code>Ciclo de Vida (PLM)</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> classificar automaticamente o portfólio de produtos nas quatro fases do Ciclo de Vida do Produto (<em>Product Lifecycle Management</em>), identificar capital parado, sugerir ações de queima FEFO e recomendar novos produtos da internet para elevar o faturamento.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li><strong>Classificação Automática em 4 Fases:</strong></li>
+</ul>
+<ol>
+<li>🚀 <strong>Lançamento:</strong> itens recém-introduzidos com até 1 movimentação e estoque positivo.</li>
+<li>📈 <strong>Crescimento:</strong> itens de alto giro (<code>&gt;= 20</code> unidades vendidas ou múltiplas saídas com alta rotatividade).</li>
+<li>⚖️ <strong>Maturidade:</strong> demanda estável e cobertura de estoque equilibrada (<code>&lt;= 120</code> dias).</li>
+<li>📉 <strong>Declínio / Risco:</strong> lotes vencidos/próximos do vencimento (<code>&lt;= 30</code> dias), produtos sem saída com saldo acima do mínimo ou cobertura excessiva (<code>&gt; 120</code> dias).</li>
+</ol>
+<ul>
+<li><strong>Ação Promocional em 1 Clique:</strong> reduz o preço de venda em 15% com confirmação via modal estilizado para acelerar o giro de itens em declínio.</li>
+<li><strong>Sugestões de Produtos da Internet + Mercado Livre:</strong> analisa o perfil do catálogo ou o termo digitado na busca (com suporte a tecla <code>Enter</code>), exibe preço sugerido e potencial extra mensal, direciona o botão <strong>🛒 Ver no Mercado Livre ↗</strong> diretamente ao produto (<code>lista.mercadolivre.com.br/&lt;slug&gt;</code>) e permite importar o item para o catálogo em 1 clique.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>produto</code>, <code>movimento</code>, <code>fornecedor</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/relatorios/ciclo_vida.php</code>, <code>api/sugestoes_produtos.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_extra.js</code> (<code>handleCicloVida</code>), <code>lib/mvm_db.js</code> (<code>calcularCicloVidaProdutos</code>), <code>lib/mvm_exports.js</code> (<code>handleSugestoesProdutos</code>)</li>
+</ul>
+<hr>
+<h3>2.7 Contatos — <code>Carteira de Clientes</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> manter o cadastro centralizado de clientes (pessoas físicas ou jurídicas) para vínculo em vendas, emissão de recibos identificados e análise comercial.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li>CRUD completo (nome/razão social, e-mail, telefone, endereço, cidade e UF).</li>
+<li>Pesquisa instantânea na tabela e isolamento por <code>idUsuario</code>.</li>
+<li>Relacionamento opcional (<code>ON DELETE SET NULL</code>) com <code>movimento</code>, garantindo que a exclusão de um cliente não apague o histórico financeiro de vendas já realizadas.</li>
+<li>Exportação da carteira em planilha Excel/CSV.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>cliente</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/clientes/cliente.php</code>, <code>modulos/clientes/cliente_editar.php</code>, <code>modulos/clientes/cliente_excluir.php</code>, <code>exportacao/exportar_clientes.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_core.js</code> (<code>handleClientes</code>)</li>
+</ul>
+<hr>
+<h3>2.8 Contatos — <code>Fornecedores</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> gerenciar parceiros comerciais, distribuidoras e fabricantes, integrando dados de CNPJ, segmento e contato direto para reposição rápida de estoque.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li>CRUD completo (razão social, segmento, CNPJ, e-mail, telefone, endereço, cidade e UF).</li>
+<li><strong>Cotação Inteligente via WhatsApp:</strong> botão de acesso direto para iniciar pedido de reposição com o fornecedor.</li>
+<li>O campo <code>segmento</code> alimenta o motor de recomendações do módulo PLM.</li>
+<li>Relacionamento opcional (<code>ON DELETE SET NULL</code>) com <code>produto</code> e <code>movimento</code>.</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>fornecedor</code>, <code>produto</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/fornecedores/fornecedor.php</code>, <code>modulos/fornecedores/fornecedor_editar.php</code>, <code>modulos/fornecedores/fornecedor_excluir.php</code>, <code>exportacao/exportar_fornecedor.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_core.js</code> (<code>handleFornecedores</code>)</li>
+</ul>
+<hr>
+<h3>2.9 Institucional — <code>Planos &amp; Assinatura</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> estruturar o modelo de monetização SaaS B2B da plataforma para pequenas, médias e grandes empresas, com alternância entre ciclo mensal e anual (20% de desconto) e checkout simulado.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li><strong>📦 Essencial (Pequenas Empresas):</strong> R$ 149,90/mês (ou R$ 119,90/mês no plano anual) — até 100 produtos e 1 operador.</li>
+<li><strong>⭐ Padrão Comercial (Médias Empresas):</strong> R$ 349,90/mês (ou R$ 279,90/mês no plano anual) — até 1.000 produtos, FEFO, Kardex, alertas por e-mail e até 3 operadores.</li>
+<li><strong>👑 Premium Enterprise (Grandes Empresas):</strong> <strong>Preços a consultar</strong> (valor sob medida conforme porte da empresa) — itens/operadores ilimitados, Power BI, WMS, API REST v1 e botão <em>Consultar Valores</em> direcionado ao canal comercial.</li>
+<li>Tabela comparativa detalhada e política sem fidelidade (upgrade/downgrade/cancelamento a qualquer momento).</li>
+<li><strong>Tabelas Envolvidas:</strong> <code>usuario</code>.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>modulos/planos/planos.php</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_auth.js</code> (<code>handlePlanos</code>)</li>
+</ul>
+<hr>
+<h3>2.10 Institucional — <code>Mascote Oficial</code></h3>
+<ul>
+<li><strong>Objetivo:</strong> apresentar a identidade visual e o conceito da marca <strong>MVM Gestão de Estoque</strong> (a formiga operária como símbolo de organização logística, disciplina e trabalho em equipe), reforçando o <em>branding</em> do produto no TCC.</li>
+<li><strong>Funcionalidades e Regras de Negócio:</strong></li>
+<li>Página institucional acessível tanto para visitantes quanto para usuários autenticados, exibindo a arte vetorial (<code>img/mascote_mvm.svg</code>) e os pilares da plataforma.</li>
+<li><strong>Arquivos do Código-Fonte:</strong></li>
+<li>PHP Local: <code>docs/mascote.php</code>, <code>img/mascote_mvm.svg</code></li>
+<li>Vercel / Node.js: <code>lib/mvm_pages_extra.js</code> (<code>handleMascote</code>)</li>
+</ul>
+<hr>
+<h2>3. Recursos Transversais (Infraestrutura, Segurança e Integrações)</h2>
+<div class="table-wrap"><table><thead><tr><th>Recurso Transversal</th><th>Descrição Técnica e Valor Entregue</th><th>Arquivos Envolvidos</th></tr></thead><tbody>
+<tr><td><strong>Autenticação, LGPD e Multi-Tenant</strong></td><td>Tela de login com campos limpos (<code>autocomplete="off"</code>), hash criptográfico de senhas, proteção CSRF, recuperação de senha por token, aceite obrigatório dos Termos de Uso &amp; Política de Privacidade (LGPD — Nov/2026) com registro de <code>dataAceiteTermos</code> e isolamento lógico por <code>idUsuario</code>.</td><td><code>modulos/auth/login.php</code>, <code>criar_conta.php</code>, <code>esqueci_senha.php</code>, <code>redefinir_senha.php</code>, <code>logout.php</code>, <code>lib/mvm_pages_auth.js</code>, <code>lib/mvm_db.js</code></td></tr>
+<tr><td><strong>Exportações Gerenciais (Excel &amp; PDF)</strong></td><td>Geração de planilhas Excel/CSV (produtos, clientes, fornecedores, movimentações) e documentos prontos para impressão/PDF (Balanço Financeiro Mensal, Ficha Kardex e Folha de Inventário Físico para contagem cega).</td><td><code>exportacao/*.php</code>, <code>lib/mvm_exports.js</code> (<code>handleExportacao</code>)</td></tr>
+<tr><td><strong>API REST v1 &amp; Consulta EAN-13</strong></td><td>Endpoint JSON autenticado (<code>/api/v1/estoque.php</code>) para integração com ERPs/e-commerces externos, documentação interativa (<code>/docs/api_docs.php</code>) e consulta de código de barras EAN-13 (<code>/api/consulta_ean.php</code>).</td><td><code>modulos/api/estoque.php</code>, <code>api/consulta_ean.php</code>, <code>docs/api_docs.php</code>, <code>lib/mvm_pages_extra.js</code> (<code>handleApiRest</code>, <code>handleApiDocs</code>)</td></tr>
+<tr><td><strong>Alertas Automáticos por E-mail</strong></td><td>Rotina agendada (<code>cron</code>) e disparo manual de notificações por e-mail consolidando produtos abaixo do estoque mínimo e lotes com validade crítica FEFO.</td><td><code>scripts/cron_alertas.php</code>, <code>scripts/disparar_alerta.php</code>, <code>config/alertas_estoque.php</code>, <code>config/email.php</code>, <code>lib/mvm_exports.js</code></td></tr>
+<tr><td><strong>UI/UX Global e Acessibilidade</strong></td><td>Alternância instantânea de Tema Claro/Escuro, controle de animações (avião de venda / caminhão de reposição), menu lateral recolhível, busca instantânea em tabelas e <strong>Modal Global Estilizado</strong> (<code>window.mvmConfirm</code> / <code>window.mvmAlert</code>) substituindo os alertas nativos do navegador.</td><td><code>templates/header.php</code>, <code>templates/footer.php</code>, <code>lib/mvm_layout.js</code>, <code>css/style.css</code>, <code>javaScript/theme.js</code></td></tr>
+</tbody></table></div>
+
+  </article>
+</body>
+</html>

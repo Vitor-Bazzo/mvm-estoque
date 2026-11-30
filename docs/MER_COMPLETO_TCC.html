@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MER Completo — MVM Gestão de Estoque (TCC)</title>
+<style>
+  :root { --primary: #00704A; --dark: #0f172a; --muted: #475569; --border: #cbd5e1; --bg: #f8fafc; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--dark); background: #eef2f6; margin: 0; padding: 28px 16px; line-height: 1.6; }
+  .toolbar { max-width: 1120px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .btn-print { background: var(--primary); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+  .btn-print:hover { filter: brightness(1.08); }
+  .page { max-width: 1120px; margin: 0 auto; background: #fff; padding: 44px 48px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,0.06); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 26px; }
+  .kpi { background: var(--bg); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 8px; padding: 14px 16px; }
+  .kpi small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 700; }
+  .kpi strong { font-size: 20px; color: var(--dark); }
+  h1 { font-size: 24px; color: var(--dark); margin: 0 0 6px; border-bottom: 3px solid var(--primary); padding-bottom: 10px; }
+  h2 { font-size: 17px; color: var(--primary); margin: 28px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; page-break-after: avoid; }
+  h3 { font-size: 14.5px; color: var(--dark); margin: 18px 0 6px; page-break-after: avoid; }
+  p, li { font-size: 13px; color: #1e293b; }
+  ul, ol { padding-left: 22px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  code { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 11.5px; color: #0f172a; }
+  .code-block { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 11.5px; line-height: 1.5; }
+  .code-block code { background: none; border: none; color: inherit; padding: 0; }
+  .diagram-box { margin: 18px 0 24px; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; text-align: center; page-break-inside: avoid; }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-box figcaption { margin-top: 10px; font-size: 12px; color: var(--muted); font-style: italic; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; color: var(--dark); }
+  tr:nth-child(even) td { background: #fafcff; }
+  tr { page-break-inside: avoid; }
+  .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 800; }
+  .badge-pk { background: #fef08a; color: #854d0e; border: 1px solid #ca8a04; }
+  .badge-fk { background: #dbeafe; color: #1e40af; border: 1px solid #2563eb; }
+  .badge-uq { background: #f3e8ff; color: #6b21a8; border: 1px solid #7e22ce; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .page { max-width: none; border: none; box-shadow: none; padding: 0; }
+    .code-block { display: none; }
+    @page { size: A4; margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>MVM Gestão de Estoque</strong> &bull; Modelo Entidade-Relacionamento Completo (TCC)</div>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar como PDF</button>
+  </div>
+  <article class="page">
+    <div class="kpis">
+      <div class="kpi"><small>Entidades Principais</small><strong>5 Tabelas</strong></div>
+      <div class="kpi"><small>Relacionamentos</small><strong>8 (1:N / 0..1:N)</strong></div>
+      <div class="kpi"><small>Atributos Mapeados</small><strong>62 Colunas</strong></div>
+      <div class="kpi"><small>Views Analíticas</small><strong>2 Views BI/FEFO</strong></div>
+    </div>
+<h1>Modelo Entidade-Relacionamento (MER) Completo — MVM Gestão de Estoque</h1>
+<p><strong>Documentação Acadêmica de Modelagem de Banco de Dados (Conceitual, Lógico e Dicionário de Dados — Padrão TCC / ABNT)</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Campo</th><th>Informação</th></tr></thead><tbody>
+<tr><td><strong>Sistema</strong></td><td>MVM Gestão de Estoque &amp; Inteligência Comercial (SaaS)</td></tr>
+<tr><td><strong>Autores / Desenvolvedores</strong></td><td>Vitor A., Murilo B. e Murilo D.</td></tr>
+<tr><td><strong>SGBDs Suportados</strong></td><td>PostgreSQL (Supabase Cloud) e MySQL / MariaDB (XAMPP Local)</td></tr>
+<tr><td><strong>Scripts de Origem</strong></td><td><code>sql/supabase_schema.sql</code> e <code>sql/schema_completo.sql</code></td></tr>
+<tr><td><strong>Arquitetura de Dados</strong></td><td>Relacional Multi-Tenant com isolamento lógico por <code>idUsuario</code></td></tr>
+<tr><td><strong>Entidades / Views</strong></td><td>5 Tabelas Principais (62 atributos) + 2 Views Analíticas</td></tr>
+</tbody></table></div>
+<hr>
+<h2>1. Visão Geral da Modelagem e Normalização</h2>
+<p>O banco de dados do <strong>MVM Gestão de Estoque</strong> foi projetado para suportar uma arquitetura <strong>SaaS Multi-Tenant</strong> (múltiplas empresas/operadores compartilhando a mesma infraestrutura com isolamento lógico rigoroso via chave estrangeira <code>idUsuario</code>), garantindo rastreabilidade contábil (Kardex), controle de lotes e validade (<strong>FEFO</strong> — <em>First Expired, First Out</em>), endereçamento logístico (<strong>WMS</strong>) e classificação de ciclo de vida (<strong>PLM</strong>).</p>
+<h3>Aderência às Formas Normais (1FN, 2FN e 3FN)</h3>
+<ul>
+<li><strong>Primeira Forma Normal (1FN):</strong> todos os atributos são atômicos, sem grupos repetitivos ou colunas multivaloradas.</li>
+<li><strong>Segunda Forma Normal (2FN):</strong> todas as tabelas possuem chave primária simples (<code>idUsuario</code>, <code>idCliente</code>, <code>idFornecedor</code>, <code>idProduto</code>, <code>idMovimento</code>), eliminando dependências parciais.</li>
+<li><strong>Terceira Forma Normal (3FN) com Desnormalizações Controladas:</strong> os atributos não-chave dependem exclusivamente da chave primária. Duas desnormalizações intencionais foram adotadas por requisitos de negócio e auditoria:</li>
+</ul>
+<ol>
+<li><strong><code>precoUnitario</code>, <code>custoUnitario</code> e <code>valorTotal</code> em <code>movimento</code>:</strong> armazenam o valor histórico exato da transação no momento da venda/compra, impedindo que reajustes futuros de preço em <code>produto</code> distorçam o faturamento passado, o Balanço Mensal ou a Ficha Kardex (CMP).</li>
+<li><strong><code>nomeFornecedor</code> em <code>produto</code>:</strong> atua como texto de respaldo caso um fornecedor seja desvinculado (<code>ON DELETE SET NULL</code>) ou informado rapidamente sem cadastro prévio.</li>
+</ol>
+<hr>
+<h2>2. Modelo Conceitual (Notação Peter Chen)</h2>
+<p>O Modelo Conceitual representa o domínio de negócios de forma independente de SGBD, utilizando retângulos para <strong>Entidades Fortes</strong>, losangos para <strong>Relacionamentos</strong>, elipses para <strong>Atributos</strong> (com destaque sublinhado para chaves primárias) e notação <code>(mínima, máxima)</code> para <strong>Cardinalidades</strong>.</p>
+<ul>
+<li><strong>Diagrama vetorial de alta resolução:</strong> <code>docs/MER_CONCEITUAL_PETER_CHEN.svg</code></li>
+</ul>
+<figure class="diagram-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .title { font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .entity-box { fill: #f0fdf4; stroke: #00704A; stroke-width: 2.4; rx: 6; filter: url(#shadow); }
+      .entity-title { font-size: 14px; font-weight: 800; fill: #064e3b; text-anchor: middle; }
+      .rel-diamond { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; filter: url(#shadow); }
+      .rel-text { font-size: 11px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; }
+      .conn { stroke: #334155; stroke-width: 1.8; fill: none; }
+      .conn-attr { stroke: #94a3b8; stroke-width: 1.3; fill: none; }
+      .card { font-size: 11px; font-weight: 800; fill: #b91c1c; }
+      .attr-oval { fill: #ffffff; stroke: #64748b; stroke-width: 1.3; }
+      .attr-pk { fill: #fef9c3; stroke: #ca8a04; stroke-width: 1.6; }
+      .attr-text { font-size: 10.5px; fill: #1e293b; text-anchor: middle; }
+      .attr-pk-text { font-size: 10.5px; font-weight: 800; fill: #854d0e; text-anchor: middle; text-decoration: underline; }
+      .legend-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .legend-text { font-size: 11px; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Cabeçalho -->
+  <text x="620" y="34" text-anchor="middle" class="title">MODELO ENTIDADE-RELACIONAMENTO CONCEITUAL (NOTAÇÃO PETER CHEN)</text>
+  <text x="620" y="54" text-anchor="middle" class="subtitle">Sistema MVM Gestão de Estoque &amp; Inteligência Comercial — Arquitetura Multi-Tenant (SaaS)</text>
+  <line x1="40" y1="68" x2="1200" y2="68" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- ================= LINHAS DE CONEXÃO ENTRE ENTIDADES E LOSANGOS ================= -->
+  <!-- USUARIO <-> CLIENTE (possui) -->
+  <line x1="530" y1="165" x2="380" y2="165" class="conn"/>
+  <line x1="270" y1="165" x2="210" y2="165" class="conn"/>
+  <line x1="210" y1="165" x2="210" y2="255" class="conn"/>
+
+  <!-- USUARIO <-> FORNECEDOR (cadastra) -->
+  <line x1="710" y1="165" x2="860" y2="165" class="conn"/>
+  <line x1="970" y1="165" x2="1030" y2="165" class="conn"/>
+  <line x1="1030" y1="165" x2="1030" y2="255" class="conn"/>
+
+  <!-- USUARIO <-> PRODUTO (gerencia) -->
+  <line x1="620" y1="195" x2="620" y2="250" class="conn"/>
+  <line x1="620" y1="320" x2="620" y2="375" class="conn"/>
+
+  <!-- USUARIO <-> MOVIMENTO (registra) -->
+  <path d="M 555 195 L 430 195 L 430 480 L 430 620 L 530 620" class="conn"/>
+
+  <!-- FORNECEDOR <-> PRODUTO (fornece) -->
+  <line x1="945" y1="285" x2="860" y2="285" class="conn"/>
+  <line x1="860" y1="285" x2="860" y2="405" class="conn"/>
+  <line x1="860" y1="405" x2="710" y2="405" class="conn"/>
+
+  <!-- PRODUTO <-> MOVIMENTO (sofre) -->
+  <line x1="620" y1="435" x2="620" y2="495" class="conn"/>
+  <line x1="620" y1="565" x2="620" y2="615" class="conn"/>
+
+  <!-- CLIENTE <-> MOVIMENTO (destina-se / saída) -->
+  <line x1="210" y1="315" x2="210" y2="645" class="conn"/>
+  <line x1="210" y1="645" x2="290" y2="645" class="conn"/>
+  <line x1="400" y1="645" x2="530" y2="645" class="conn"/>
+
+  <!-- FORNECEDOR <-> MOVIMENTO (origina / entrada) -->
+  <line x1="1030" y1="315" x2="1030" y2="645" class="conn"/>
+  <line x1="1030" y1="645" x2="945" y2="645" class="conn"/>
+  <line x1="835" y1="645" x2="710" y2="645" class="conn"/>
+
+  <!-- ================= ATRIBUTOS PRINCIPAIS (ELIPSES) ================= -->
+  <!-- Atributos de USUARIO (acima) -->
+  <line x1="560" y1="135" x2="490" y2="102" class="conn-attr"/>
+  <line x1="620" y1="135" x2="620" y2="102" class="conn-attr"/>
+  <line x1="680" y1="135" x2="755" y2="102" class="conn-attr"/>
+  <ellipse cx="475" cy="96" rx="54" ry="15" class="attr-pk"/><text x="475" y="100" class="attr-pk-text">idUsuario</text>
+  <ellipse cx="620" cy="96" rx="68" ry="15" class="attr-oval"/><text x="620" y="100" class="attr-text">nome / email</text>
+  <ellipse cx="770" cy="96" rx="68" ry="15" class="attr-oval"/><text x="770" y="100" class="attr-text">plano / apiToken</text>
+
+  <!-- Atributos de CLIENTE (esquerda) -->
+  <line x1="125" y1="268" x2="95" y2="235" class="conn-attr"/>
+  <line x1="125" y1="285" x2="95" y2="285" class="conn-attr"/>
+  <line x1="125" y1="302" x2="95" y2="335" class="conn-attr"/>
+  <ellipse cx="72" cy="225" rx="48" ry="15" class="attr-pk"/><text x="72" y="229" class="attr-pk-text">idCliente</text>
+  <ellipse cx="68" cy="285" rx="52" ry="15" class="attr-oval"/><text x="68" y="289" class="attr-text">nome / email</text>
+  <ellipse cx="72" cy="345" rx="50" ry="15" class="attr-oval"/><text x="72" y="349" class="attr-text">cidade / UF</text>
+
+  <!-- Atributos de FORNECEDOR (direita) -->
+  <line x1="1115" y1="268" x2="1145" y2="235" class="conn-attr"/>
+  <line x1="1115" y1="285" x2="1145" y2="285" class="conn-attr"/>
+  <line x1="1115" y1="302" x2="1145" y2="335" class="conn-attr"/>
+  <ellipse cx="1165" cy="225" rx="56" ry="15" class="attr-pk"/><text x="1165" y="229" class="attr-pk-text">idFornecedor</text>
+  <ellipse cx="1165" cy="285" rx="56" ry="15" class="attr-oval"/><text x="1165" y="289" class="attr-text">nome / CNPJ</text>
+  <ellipse cx="1165" cy="345" rx="56" ry="15" class="attr-oval"/><text x="1165" y="349" class="attr-text">segmento / UF</text>
+
+  <!-- Atributos de PRODUTO (esquerda do bloco) -->
+  <line x1="530" y1="388" x2="485" y2="352" class="conn-attr"/>
+  <line x1="530" y1="405" x2="485" y2="405" class="conn-attr"/>
+  <line x1="530" y1="422" x2="485" y2="458" class="conn-attr"/>
+  <ellipse cx="475" cy="344" rx="52" ry="15" class="attr-pk"/><text x="475" y="348" class="attr-pk-text">idProduto</text>
+  <ellipse cx="458" cy="405" rx="64" ry="15" class="attr-oval"/><text x="458" y="409" class="attr-text">EAN / preço / qtd</text>
+  <ellipse cx="472" cy="466" rx="62" ry="15" class="attr-oval"/><text x="472" y="470" class="attr-text">WMS / lote / FEFO</text>
+
+  <!-- Atributos de MOVIMENTO (abaixo) -->
+  <line x1="565" y1="675" x2="490" y2="710" class="conn-attr"/>
+  <line x1="620" y1="675" x2="620" y2="710" class="conn-attr"/>
+  <line x1="675" y1="675" x2="755" y2="710" class="conn-attr"/>
+  <ellipse cx="475" cy="718" rx="58" ry="15" class="attr-pk"/><text x="475" y="722" class="attr-pk-text">idMovimento</text>
+  <ellipse cx="620" cy="718" rx="68" ry="15" class="attr-oval"/><text x="620" y="722" class="attr-text">tipo / qtd / valor</text>
+  <ellipse cx="775" cy="718" rx="74" ry="15" class="attr-oval"/><text x="775" y="722" class="attr-text">pedido / data / estorno</text>
+
+  <!-- ================= LOSANGOS DE RELACIONAMENTO ================= -->
+  <!-- possui (USUARIO - CLIENTE) -->
+  <polygon points="325,135 380,165 325,195 270,165" class="rel-diamond"/>
+  <text x="325" y="169" class="rel-text">possui</text>
+
+  <!-- cadastra (USUARIO - FORNECEDOR) -->
+  <polygon points="915,135 970,165 915,195 860,165" class="rel-diamond"/>
+  <text x="915" y="169" class="rel-text">cadastra</text>
+
+  <!-- gerencia (USUARIO - PRODUTO) -->
+  <polygon points="620,250 675,285 620,320 565,285" class="rel-diamond"/>
+  <text x="620" y="289" class="rel-text">gerencia</text>
+
+  <!-- registra (USUARIO - MOVIMENTO) -->
+  <polygon points="430,505 480,535 430,565 380,535" class="rel-diamond"/>
+  <text x="430" y="539" class="rel-text">registra</text>
+
+  <!-- fornece (FORNECEDOR - PRODUTO) -->
+  <polygon points="860,315 915,345 860,375 805,345" class="rel-diamond"/>
+  <text x="860" y="349" class="rel-text">fornece</text>
+
+  <!-- sofre (PRODUTO - MOVIMENTO) -->
+  <polygon points="620,495 675,530 620,565 565,530" class="rel-diamond"/>
+  <text x="620" y="534" class="rel-text">sofre</text>
+
+  <!-- destina-se (CLIENTE - MOVIMENTO) -->
+  <polygon points="345,615 400,645 345,675 290,645" class="rel-diamond"/>
+  <text x="345" y="649" class="rel-text">destina-se</text>
+
+  <!-- origina (FORNECEDOR - MOVIMENTO) -->
+  <polygon points="890,615 945,645 890,675 835,645" class="rel-diamond"/>
+  <text x="890" y="649" class="rel-text">origina</text>
+
+  <!-- ================= ENTIDADES (RETÂNGULOS) ================= -->
+  <rect x="530" y="135" width="180" height="60" class="entity-box"/>
+  <text x="620" y="170" class="entity-title">USUARIO</text>
+
+  <rect x="125" y="255" width="170" height="60" class="entity-box"/>
+  <text x="210" y="290" class="entity-title">CLIENTE</text>
+
+  <rect x="945" y="255" width="170" height="60" class="entity-box"/>
+  <text x="1030" y="290" class="entity-title">FORNECEDOR</text>
+
+  <rect x="530" y="375" width="180" height="60" class="entity-box"/>
+  <text x="620" y="410" class="entity-title">PRODUTO</text>
+
+  <rect x="530" y="615" width="180" height="60" class="entity-box"/>
+  <text x="620" y="650" class="entity-title">MOVIMENTO</text>
+
+  <!-- ================= CARDINALIDADES (MÍNIMA, MÁXIMA) ================= -->
+  <!-- USUARIO - CLIENTE -->
+  <text x="492" y="158" class="card">(1,1)</text>
+  <text x="218" y="246" class="card">(0,N)</text>
+
+  <!-- USUARIO - FORNECEDOR -->
+  <text x="720" y="158" class="card">(1,1)</text>
+  <text x="992" y="246" class="card">(0,N)</text>
+
+  <!-- USUARIO - PRODUTO -->
+  <text x="628" y="220" class="card">(1,1)</text>
+  <text x="628" y="364" class="card">(0,N)</text>
+
+  <!-- USUARIO - MOVIMENTO -->
+  <text x="488" y="188" class="card">(1,1)</text>
+  <text x="492" y="612" class="card">(0,N)</text>
+
+  <!-- FORNECEDOR - PRODUTO -->
+  <text x="905" y="278" class="card">(0,1)</text>
+  <text x="722" y="398" class="card">(0,N)</text>
+
+  <!-- PRODUTO - MOVIMENTO -->
+  <text x="628" y="460" class="card">(1,1)</text>
+  <text x="628" y="606" class="card">(0,N)</text>
+
+  <!-- CLIENTE - MOVIMENTO -->
+  <text x="218" y="335" class="card">(0,1)</text>
+  <text x="492" y="663" class="card">(0,N)</text>
+
+  <!-- FORNECEDOR - MOVIMENTO -->
+  <text x="992" y="335" class="card">(0,1)</text>
+  <text x="720" y="663" class="card">(0,N)</text>
+
+  <!-- ================= LEGENDA ================= -->
+  <rect x="40" y="756" width="1160" height="46" class="legend-box"/>
+  <rect x="60" y="770" width="28" height="18" fill="#f0fdf4" stroke="#00704A" stroke-width="1.8" rx="3"/>
+  <text x="96" y="783" class="legend-text">Entidade Forte</text>
+
+  <polygon points="225,768 242,779 225,790 208,779" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="252" y="783" class="legend-text">Relacionamento</text>
+
+  <ellipse cx="385" cy="779" rx="22" ry="10" class="attr-pk"/>
+  <text x="415" y="783" class="legend-text">Atributo Identificador (Chave Primária)</text>
+
+  <ellipse cx="660" cy="779" rx="22" ry="10" class="attr-oval"/>
+  <text x="690" y="783" class="legend-text">Atributos Descritivos</text>
+
+  <text x="850" y="783" class="legend-text"><tspan fill="#b91c1c" font-weight="800">(min,máx)</tspan> Cardinalidade (Notação Conceitual)</text>
+</svg>
+<figcaption>Figura 1 — Modelo Entidade-Relacionamento Conceitual (Notação Peter Chen) do MVM Gestão de Estoque.</figcaption></figure>
+<h3>2.1 Matriz de Relacionamentos e Cardinalidades</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Entidade Origem</th><th>Relacionamento</th><th>Entidade Destino</th><th>Cardinalidade</th><th>Integridade Referencial</th><th>Regra de Negócio</th></tr></thead><tbody>
+<tr><td><strong>R1</strong></td><td><code>USUARIO</code></td><td>possui</td><td><code>CLIENTE</code></td><td><code>(1,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE CASCADE</code></td><td>Cada cliente pertence a exatamente uma conta/organização; um usuário pode cadastrar zero ou vários clientes.</td></tr>
+<tr><td><strong>R2</strong></td><td><code>USUARIO</code></td><td>cadastra</td><td><code>FORNECEDOR</code></td><td><code>(1,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE CASCADE</code></td><td>Cada fornecedor pertence a exatamente uma conta/organização; um usuário pode cadastrar zero ou vários fornecedores.</td></tr>
+<tr><td><strong>R3</strong></td><td><code>USUARIO</code></td><td>gerencia</td><td><code>PRODUTO</code></td><td><code>(1,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE CASCADE</code></td><td>Todo produto pertence ao catálogo isolado de um único usuário; um usuário gerencia zero ou vários produtos.</td></tr>
+<tr><td><strong>R4</strong></td><td><code>USUARIO</code></td><td>registra</td><td><code>MOVIMENTO</code></td><td><code>(1,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE CASCADE</code></td><td>Toda movimentação de estoque é vinculada ao operador/conta que a registrou.</td></tr>
+<tr><td><strong>R5</strong></td><td><code>FORNECEDOR</code></td><td>fornece</td><td><code>PRODUTO</code></td><td><code>(0,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE SET NULL</code></td><td>Um produto pode estar vinculado opcionalmente a um fornecedor; um fornecedor pode fornecer vários produtos.</td></tr>
+<tr><td><strong>R6</strong></td><td><code>PRODUTO</code></td><td>sofre</td><td><code>MOVIMENTO</code></td><td><code>(1,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE CASCADE</code></td><td>Toda movimentação refere-se obrigatoriamente a um produto; um produto pode ter zero ou várias movimentações no Kardex.</td></tr>
+<tr><td><strong>R7</strong></td><td><code>CLIENTE</code></td><td>destina-se</td><td><code>MOVIMENTO</code></td><td><code>(0,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE SET NULL</code></td><td>Movimentações do tipo <code>SAIDA</code> (vendas) podem ser associadas a um cliente cadastrado ou ocorrer como venda balcão (<code>NULL</code>).</td></tr>
+<tr><td><strong>R8</strong></td><td><code>FORNECEDOR</code></td><td>origina</td><td><code>MOVIMENTO</code></td><td><code>(0,1)</code> — <code>(0,N)</code></td><td><code>ON DELETE SET NULL</code></td><td>Movimentações do tipo <code>ENTRADA</code> (compras/reposições) podem ser associadas a um fornecedor cadastrado ou ajuste interno (<code>NULL</code>).</td></tr>
+</tbody></table></div>
+<hr>
+<h2>3. Modelo Lógico / Relacional (Notação Pé-de-Galinha — Crow's Foot)</h2>
+<p>O Modelo Lógico detalha todas as tabelas, colunas, tipos de dados, chaves primárias (<code>PK</code>), chaves estrangeiras (<code>FK</code>), restrições de unicidade (<code>UQ</code>) e obrigatoriedade (<code>NN</code>).</p>
+<ul>
+<li><strong>Diagrama vetorial de alta resolução:</strong> <code>docs/MER_LOGICO_PE_DE_GALINHA.svg</code></li>
+</ul>
+<figure class="diagram-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 960" width="1320" height="960" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .title { font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .tbl-bg { fill: #ffffff; stroke: #334155; stroke-width: 1.6; rx: 8; filter: url(#cardShadow); }
+      .tbl-head { fill: #00704A; }
+      .tbl-head-txt { font-size: 13px; font-weight: 800; fill: #ffffff; }
+      .col-txt { font-size: 11px; fill: #1e293b; font-family: Consolas, 'JetBrains Mono', monospace; }
+      .col-type { font-size: 10.5px; fill: #64748b; text-anchor: end; font-family: Consolas, monospace; }
+      .pk-badge { fill: #fef08a; stroke: #ca8a04; stroke-width: 1; rx: 3; }
+      .pk-txt { font-size: 9px; font-weight: 800; fill: #854d0e; text-anchor: middle; }
+      .fk-badge { fill: #dbeafe; stroke: #2563eb; stroke-width: 1; rx: 3; }
+      .fk-txt { font-size: 9px; font-weight: 800; fill: #1e40af; text-anchor: middle; }
+      .uq-badge { fill: #f3e8ff; stroke: #7e22ce; stroke-width: 1; rx: 3; }
+      .uq-txt { font-size: 9px; font-weight: 800; fill: #6b21a8; text-anchor: middle; }
+      .rel-line { stroke: #334155; stroke-width: 1.7; fill: none; }
+      .rel-opt { stroke: #2563eb; stroke-width: 1.6; stroke-dasharray: 5,3; fill: none; }
+      .rel-lbl { font-size: 10px; font-weight: 700; fill: #475569; }
+      .cf { stroke: #334155; stroke-width: 1.8; fill: #ffffff; }
+      .cf-opt { stroke: #2563eb; stroke-width: 1.8; fill: #ffffff; }
+      .legend-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .legend-txt { font-size: 11px; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Cabeçalho -->
+  <text x="660" y="34" text-anchor="middle" class="title">MODELO LÓGICO / RELACIONAL (NOTAÇÃO PÉ-DE-GALINHA — CROW'S FOOT)</text>
+  <text x="660" y="54" text-anchor="middle" class="subtitle">MVM Gestão de Estoque — PostgreSQL (Supabase) / MySQL (XAMPP) • 5 Tabelas Normalizadas + Chaves e Cardinalidades</text>
+  <line x1="35" y1="68" x2="1285" y2="68" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- ================= RELACIONAMENTOS (LINHAS ORTOGONAIS + PÉ-DE-GALINHA) ================= -->
+  <!-- 1. usuario (1) -> cliente (0..N) -->
+  <path d="M 480 140 L 340 140 L 340 205 L 315 205" class="rel-line"/>
+  <!-- 1 obrigatório em usuario -->
+  <line x1="470" y1="132" x2="470" y2="148" class="cf"/>
+  <line x1="463" y1="132" x2="463" y2="148" class="cf"/>
+  <!-- 0..N em cliente -->
+  <line x1="315" y1="205" x2="328" y2="197" class="cf"/>
+  <line x1="315" y1="205" x2="328" y2="213" class="cf"/>
+  <circle cx="333" cy="205" r="4" class="cf"/>
+  <text x="355" y="133" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 2. usuario (1) -> fornecedor (0..N) -->
+  <path d="M 840 140 L 980 140 L 980 205 L 1005 205" class="rel-line"/>
+  <line x1="850" y1="132" x2="850" y2="148" class="cf"/>
+  <line x1="857" y1="132" x2="857" y2="148" class="cf"/>
+  <line x1="1005" y1="205" x2="992" y2="197" class="cf"/>
+  <line x1="1005" y1="205" x2="992" y2="213" class="cf"/>
+  <circle cx="987" cy="205" r="4" class="cf"/>
+  <text x="868" y="133" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 3. usuario (1) -> produto (0..N) -->
+  <path d="M 600 326 L 600 390 L 420 390 L 420 430" class="rel-line"/>
+  <line x1="592" y1="336" x2="608" y2="336" class="cf"/>
+  <line x1="592" y1="343" x2="608" y2="343" class="cf"/>
+  <line x1="420" y1="430" x2="412" y2="417" class="cf"/>
+  <line x1="420" y1="430" x2="428" y2="417" class="cf"/>
+  <circle cx="420" cy="412" r="4" class="cf"/>
+  <text x="455" y="383" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 4. usuario (1) -> movimento (0..N) -->
+  <path d="M 720 326 L 720 390 L 895 390 L 895 430" class="rel-line"/>
+  <line x1="712" y1="336" x2="728" y2="336" class="cf"/>
+  <line x1="712" y1="343" x2="728" y2="343" class="cf"/>
+  <line x1="895" y1="430" x2="887" y2="417" class="cf"/>
+  <line x1="895" y1="430" x2="903" y2="417" class="cf"/>
+  <circle cx="895" cy="412" r="4" class="cf"/>
+  <text x="742" y="383" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 5. produto (1) -> movimento (0..N) -->
+  <path d="M 595 570 L 725 570" class="rel-line"/>
+  <line x1="605" y1="562" x2="605" y2="578" class="cf"/>
+  <line x1="612" y1="562" x2="612" y2="578" class="cf"/>
+  <line x1="725" y1="570" x2="712" y2="562" class="cf"/>
+  <line x1="725" y1="570" x2="712" y2="578" class="cf"/>
+  <circle cx="707" cy="570" r="4" class="cf"/>
+  <text x="622" y="558" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 6. fornecedor (0..1) -> produto (0..N) [opcional] -->
+  <path d="M 1005 335 L 950 335 L 950 365 L 545 365 L 545 430" class="rel-opt"/>
+  <line x1="995" y1="327" x2="995" y2="343" class="cf-opt"/>
+  <circle cx="987" cy="335" r="4" class="cf-opt"/>
+  <line x1="545" y1="430" x2="537" y2="417" class="cf-opt"/>
+  <line x1="545" y1="430" x2="553" y2="417" class="cf-opt"/>
+  <circle cx="545" cy="412" r="4" class="cf-opt"/>
+  <text x="755" y="359" class="rel-lbl" fill="#2563eb">0..1 : 0..N (SET NULL)</text>
+
+  <!-- 7. cliente (0..1) -> movimento (0..N) [opcional - saída] -->
+  <path d="M 175 368 L 175 865 L 810 865 L 810 830" class="rel-opt"/>
+  <line x1="167" y1="378" x2="183" y2="378" class="cf-opt"/>
+  <circle cx="175" cy="386" r="4" class="cf-opt"/>
+  <line x1="810" y1="830" x2="802" y2="843" class="cf-opt"/>
+  <line x1="810" y1="830" x2="818" y2="843" class="cf-opt"/>
+  <circle cx="810" cy="848" r="4" class="cf-opt"/>
+  <text x="360" y="858" class="rel-lbl" fill="#2563eb">cliente (0..1) ─── movimento [SAÍDA] (0..N) • ON DELETE SET NULL</text>
+
+  <!-- 8. fornecedor (0..1) -> movimento (0..N) [opcional - entrada] -->
+  <path d="M 1145 408 L 1145 645 L 1085 645" class="rel-opt"/>
+  <line x1="1137" y1="418" x2="1153" y2="418" class="cf-opt"/>
+  <circle cx="1145" cy="426" r="4" class="cf-opt"/>
+  <line x1="1085" y1="645" x2="1098" y2="637" class="cf-opt"/>
+  <line x1="1085" y1="645" x2="1098" y2="653" class="cf-opt"/>
+  <circle cx="1103" cy="645" r="4" class="cf-opt"/>
+  <text x="1155" y="545" class="rel-lbl" fill="#2563eb">0..1 : 0..N</text>
+  <text x="1155" y="560" class="rel-lbl" fill="#2563eb">(SET NULL)</text>
+
+  <!-- ================= TABELA 1: usuario ================= -->
+  <g transform="translate(480, 86)">
+    <rect x="0" y="0" width="360" height="240" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L352 0 Q360 0 360 8 L360 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">usuario (Tenant / Operador)</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idUsuario</text><text x="348" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="uq-badge"/><text x="21" y="68" class="uq-txt">UQ</text>
+    <text x="38" y="69" class="col-txt">nomeUsuario</text><text x="348" y="69" class="col-type">VARCHAR(50) NN</text>
+    <rect x="10" y="76" width="22" height="14" class="uq-badge"/><text x="21" y="86" class="uq-txt">UQ</text>
+    <text x="38" y="87" class="col-txt">emailUsuario</text><text x="348" y="87" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="105" class="col-txt">senhaUsuario</text><text x="348" y="105" class="col-type">TEXT (Hash) NN</text>
+    <text x="38" y="123" class="col-txt">planoAssinatura</text><text x="348" y="123" class="col-type">VARCHAR(30) NN</text>
+    <text x="38" y="141" class="col-txt">cicloPlano</text><text x="348" y="141" class="col-type">VARCHAR(15) NN</text>
+    <text x="38" y="159" class="col-txt">validadePlano</text><text x="348" y="159" class="col-type">DATE / TEXT</text>
+    <text x="38" y="177" class="col-txt">dataAceiteTermos</text><text x="348" y="177" class="col-type">TIMESTAMP</text>
+    <text x="38" y="195" class="col-txt">apiToken</text><text x="348" y="195" class="col-type">VARCHAR(80) UQ</text>
+    <text x="38" y="213" class="col-txt">tokenRecuperacao</text><text x="348" y="213" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="231" class="col-txt">expiraRecuperacao</text><text x="348" y="231" class="col-type">BIGINT / DATETIME</text>
+  </g>
+
+  <!-- ================= TABELA 2: cliente ================= -->
+  <g transform="translate(35, 178)">
+    <rect x="0" y="0" width="280" height="190" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L272 0 Q280 0 280 8 L280 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">cliente</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idCliente</text><text x="268" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="268" y="69" class="col-type">INT NN</text>
+    <text x="38" y="87" class="col-txt">nomeCliente</text><text x="268" y="87" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="105" class="col-txt">email</text><text x="268" y="105" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="123" class="col-txt">telefone</text><text x="268" y="123" class="col-type">VARCHAR(20)</text>
+    <text x="38" y="141" class="col-txt">endereco</text><text x="268" y="141" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="159" class="col-txt">cidade</text><text x="268" y="159" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="177" class="col-txt">uf</text><text x="268" y="177" class="col-type">VARCHAR(2)</text>
+  </g>
+
+  <!-- ================= TABELA 3: fornecedor ================= -->
+  <g transform="translate(1005, 178)">
+    <rect x="0" y="0" width="280" height="230" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L272 0 Q280 0 280 8 L280 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">fornecedor</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idFornecedor</text><text x="268" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="268" y="69" class="col-type">INT NN</text>
+    <text x="38" y="87" class="col-txt">nomeFornecedor</text><text x="268" y="87" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="105" class="col-txt">segmento</text><text x="268" y="105" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="123" class="col-txt">cnpj</text><text x="268" y="123" class="col-type">VARCHAR(18) NN</text>
+    <text x="38" y="141" class="col-txt">email</text><text x="268" y="141" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="159" class="col-txt">telefone</text><text x="268" y="159" class="col-type">VARCHAR(20)</text>
+    <text x="38" y="177" class="col-txt">endereco</text><text x="268" y="177" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="195" class="col-txt">cidade</text><text x="268" y="195" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="213" class="col-txt">uf</text><text x="268" y="213" class="col-type">VARCHAR(2)</text>
+  </g>
+
+  <!-- ================= TABELA 4: produto ================= -->
+  <g transform="translate(235, 430)">
+    <rect x="0" y="0" width="360" height="334" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L352 0 Q360 0 360 8 L360 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">produto (Catálogo / WMS / FEFO)</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idProduto</text><text x="348" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="348" y="69" class="col-type">INT NN</text>
+    <rect x="10" y="76" width="22" height="14" class="fk-badge"/><text x="21" y="86" class="fk-txt">FK</text>
+    <text x="38" y="87" class="col-txt">idFornecedor</text><text x="348" y="87" class="col-type">INT NULL</text>
+    <text x="38" y="105" class="col-txt">codigoBarras</text><text x="348" y="105" class="col-type">VARCHAR(20)</text>
+    <text x="38" y="123" class="col-txt">nomeProduto</text><text x="348" y="123" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="141" class="col-txt">categoria</text><text x="348" y="141" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="159" class="col-txt">preco</text><text x="348" y="159" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="177" class="col-txt">precoCusto</text><text x="348" y="177" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="195" class="col-txt">quantidade</text><text x="348" y="195" class="col-type">INT (>= 0) NN</text>
+    <text x="38" y="213" class="col-txt">estoqueMinimo</text><text x="348" y="213" class="col-type">INT DEFAULT 10</text>
+    <text x="38" y="231" class="col-txt">localizacao</text><text x="348" y="231" class="col-type">VARCHAR(60) WMS</text>
+    <text x="38" y="249" class="col-txt">descricao</text><text x="348" y="249" class="col-type">TEXT</text>
+    <text x="38" y="267" class="col-txt">nomeFornecedor</text><text x="348" y="267" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="285" class="col-txt">lote</text><text x="348" y="285" class="col-type">VARCHAR(50)</text>
+    <text x="38" y="303" class="col-txt">dataValidade</text><text x="348" y="303" class="col-type">DATE / TEXT</text>
+    <text x="38" y="321" class="col-txt">imagem</text><text x="348" y="321" class="col-type">VARCHAR(255)</text>
+  </g>
+
+  <!-- ================= TABELA 5: movimento ================= -->
+  <g transform="translate(725, 430)">
+    <rect x="0" y="0" width="360" height="400" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L352 0 Q360 0 360 8 L360 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">movimento (Kardex / PDV / Estorno)</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idMovimento</text><text x="348" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="348" y="69" class="col-type">INT NN</text>
+    <text x="38" y="87" class="col-txt">codigoPedido</text><text x="348" y="87" class="col-type">VARCHAR(50)</text>
+    <rect x="10" y="94" width="22" height="14" class="fk-badge"/><text x="21" y="104" class="fk-txt">FK</text>
+    <text x="38" y="105" class="col-txt">idProduto</text><text x="348" y="105" class="col-type">INT NN</text>
+    <rect x="10" y="112" width="22" height="14" class="fk-badge"/><text x="21" y="122" class="fk-txt">FK</text>
+    <text x="38" y="123" class="col-txt">idCliente</text><text x="348" y="123" class="col-type">INT NULL</text>
+    <rect x="10" y="130" width="22" height="14" class="fk-badge"/><text x="21" y="140" class="fk-txt">FK</text>
+    <text x="38" y="141" class="col-txt">idFornecedor</text><text x="348" y="141" class="col-type">INT NULL</text>
+    <text x="38" y="159" class="col-txt">tipoMovimento</text><text x="348" y="159" class="col-type">ENTRADA | SAIDA</text>
+    <text x="38" y="177" class="col-txt">quantidade</text><text x="348" y="177" class="col-type">INT (> 0) NN</text>
+    <text x="38" y="195" class="col-txt">observacao</text><text x="348" y="195" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="213" class="col-txt">lote</text><text x="348" y="213" class="col-type">VARCHAR(50)</text>
+    <text x="38" y="231" class="col-txt">dataValidade</text><text x="348" y="231" class="col-type">DATE / TEXT</text>
+    <text x="38" y="249" class="col-txt">motivoAjuste</text><text x="348" y="249" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="267" class="col-txt">precoUnitario</text><text x="348" y="267" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="285" class="col-txt">custoUnitario</text><text x="348" y="285" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="303" class="col-txt">valorTotal</text><text x="348" y="303" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="321" class="col-txt">dataMovimento</text><text x="348" y="321" class="col-type">TIMESTAMP NN</text>
+    <text x="38" y="339" class="col-txt">dataDevolucao</text><text x="348" y="339" class="col-type">TIMESTAMP NULL</text>
+    <line x1="12" y1="354" x2="348" y2="354" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="16" y="372" class="rel-lbl">Índices: idx_mov_usuario, idx_mov_pedido,</text>
+    <text x="16" y="388" class="rel-lbl">idx_mov_bi, idx_mov_kardex</text>
+  </g>
+
+  <!-- ================= LEGENDA ================= -->
+  <rect x="35" y="892" width="1250" height="48" class="legend-box"/>
+  <rect x="55" y="909" width="22" height="14" class="pk-badge"/><text x="66" y="919" class="pk-txt">PK</text>
+  <text x="84" y="920" class="legend-txt">Chave Primária</text>
+
+  <rect x="195" y="909" width="22" height="14" class="fk-badge"/><text x="206" y="919" class="fk-txt">FK</text>
+  <text x="224" y="920" class="legend-txt">Chave Estrangeira</text>
+
+  <rect x="350" y="909" width="22" height="14" class="uq-badge"/><text x="361" y="919" class="uq-txt">UQ</text>
+  <text x="379" y="920" class="legend-txt">Chave Única (UNIQUE)</text>
+
+  <line x1="535" y1="916" x2="585" y2="916" class="rel-line"/>
+  <text x="593" y="920" class="legend-txt">Relacionamento Obrigatório (ON DELETE CASCADE)</text>
+
+  <line x1="885" y1="916" x2="935" y2="916" class="rel-opt"/>
+  <text x="943" y="920" class="legend-txt">Relacionamento Opcional (ON DELETE SET NULL) • NN = NOT NULL</text>
+</svg>
+<figcaption>Figura 2 — Modelo Lógico / Relacional (Notação Pé-de-Galinha) do MVM Gestão de Estoque.</figcaption></figure>
+<h3>3.1 Representação em Código Mermaid (<code>erDiagram</code>)</h3>
+<pre class="code-block"><code>erDiagram
+    USUARIO {
+        int idUsuario PK
+        string nomeUsuario UK
+        string emailUsuario UK
+        string senhaUsuario
+        string planoAssinatura
+        string cicloPlano
+        date validadePlano
+        datetime dataAceiteTermos
+        string apiToken UK
+        string tokenRecuperacao
+        bigint expiraRecuperacao
+    }
+
+    CLIENTE {
+        int idCliente PK
+        int idUsuario FK
+        string nomeCliente
+        string email
+        string telefone
+        string endereco
+        string cidade
+        string uf
+    }
+
+    FORNECEDOR {
+        int idFornecedor PK
+        int idUsuario FK
+        string nomeFornecedor
+        string segmento
+        string cnpj
+        string email
+        string telefone
+        string endereco
+        string cidade
+        string uf
+    }
+
+    PRODUTO {
+        int idProduto PK
+        int idUsuario FK
+        int idFornecedor FK
+        string codigoBarras
+        string nomeProduto
+        string categoria
+        double preco
+        double precoCusto
+        int quantidade
+        int estoqueMinimo
+        string localizacao
+        text descricao
+        string nomeFornecedor
+        string lote
+        date dataValidade
+        string imagem
+    }
+
+    MOVIMENTO {
+        int idMovimento PK
+        int idUsuario FK
+        string codigoPedido
+        int idProduto FK
+        int idCliente FK
+        int idFornecedor FK
+        string tipoMovimento
+        int quantidade
+        string observacao
+        string lote
+        date dataValidade
+        string motivoAjuste
+        double precoUnitario
+        double custoUnitario
+        double valorTotal
+        datetime dataMovimento
+        datetime dataDevolucao
+    }
+
+    USUARIO ||--o{ CLIENTE : "possui"
+    USUARIO ||--o{ FORNECEDOR : "cadastra"
+    USUARIO ||--o{ PRODUTO : "gerencia"
+    USUARIO ||--o{ MOVIMENTO : "registra"
+    FORNECEDOR |o--o{ PRODUTO : "fornece"
+    PRODUTO ||--o{ MOVIMENTO : "sofre"
+    CLIENTE |o--o{ MOVIMENTO : "destina-se (SAIDA)"
+    FORNECEDOR |o--o{ MOVIMENTO : "origina (ENTRADA)"</code></pre>
+<hr>
+<h2>4. Dicionário de Dados Completo</h2>
+<h3>4.1 Tabela <code>usuario</code> (Contas, Assinaturas SaaS e Segurança)</h3>
+<div class="table-wrap"><table><thead><tr><th>Coluna</th><th>Tipo PostgreSQL (Supabase)</th><th>Tipo MySQL</th><th>Chave / Restrição</th><th>Nulo</th><th>Padrão</th><th>Descrição Funcional</th></tr></thead><tbody>
+<tr><td><code>idUsuario</code></td><td><code>INTEGER</code> (IDENTITY)</td><td><code>INT AUTO_INCREMENT</code></td><td><span class="badge badge-pk">PK</span></td><td>Não</td><td>Auto</td><td>Identificador único da conta/tenant no sistema.</td></tr>
+<tr><td><code>nomeUsuario</code></td><td><code>TEXT</code></td><td><code>VARCHAR(50)</code></td><td><span class="badge badge-uq">UNIQUE</span>, NN</td><td>Não</td><td>—</td><td>Nome de login exclusivo do operador.</td></tr>
+<tr><td><code>emailUsuario</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td><span class="badge badge-uq">UNIQUE</span>, NN</td><td>Não</td><td>—</td><td>E-mail corporativo utilizado para login, alertas e recuperação de senha.</td></tr>
+<tr><td><code>senhaUsuario</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>NN</td><td>Não</td><td>—</td><td>Hash criptográfico irreversível da senha (SHA-256 / BCRYPT).</td></tr>
+<tr><td><code>planoAssinatura</code></td><td><code>TEXT</code></td><td><code>VARCHAR(30)</code></td><td>NN</td><td>Não</td><td><code>'ESSENCIAL'</code></td><td>Plano SaaS ativo (<code>ESSENCIAL</code>, <code>PADRAO</code> ou <code>PREMIUM</code>).</td></tr>
+<tr><td><code>cicloPlano</code></td><td><code>TEXT</code></td><td><code>VARCHAR(15)</code></td><td>NN</td><td>Não</td><td><code>'MENSAL'</code></td><td>Periodicidade de faturamento (<code>MENSAL</code> ou <code>ANUAL</code>).</td></tr>
+<tr><td><code>validadePlano</code></td><td><code>TEXT</code></td><td><code>DATE</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Data de vencimento do ciclo atual da assinatura.</td></tr>
+<tr><td><code>dataAceiteTermos</code></td><td><code>TEXT</code></td><td><code>DATETIME</code></td><td>—</td><td>Sim</td><td><code>CURRENT_TIMESTAMP</code></td><td>Registro legal (LGPD) da data/hora de aceite dos Termos de Uso.</td></tr>
+<tr><td><code>apiToken</code></td><td><code>TEXT</code></td><td><code>VARCHAR(80)</code></td><td><span class="badge badge-uq">UNIQUE</span></td><td>Sim</td><td><code>NULL</code></td><td>Chave de autenticação (<code>X-API-KEY</code>) para consumo da API REST v1.</td></tr>
+<tr><td><code>tokenRecuperacao</code></td><td><code>TEXT</code></td><td><code>VARCHAR(100)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Token temporário gerado no fluxo de redefinição de senha.</td></tr>
+<tr><td><code>expiraRecuperacao</code></td><td><code>BIGINT</code></td><td><code>DATETIME</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Timestamp/data de expiração do token de recuperação de senha.</td></tr>
+</tbody></table></div>
+<h3>4.2 Tabela <code>cliente</code> (Carteira de Clientes)</h3>
+<div class="table-wrap"><table><thead><tr><th>Coluna</th><th>Tipo PostgreSQL (Supabase)</th><th>Tipo MySQL</th><th>Chave / Restrição</th><th>Nulo</th><th>Padrão</th><th>Descrição Funcional</th></tr></thead><tbody>
+<tr><td><code>idCliente</code></td><td><code>INTEGER</code> (IDENTITY)</td><td><code>INT AUTO_INCREMENT</code></td><td><span class="badge badge-pk">PK</span></td><td>Não</td><td>Auto</td><td>Identificador único do cliente.</td></tr>
+<tr><td><code>idUsuario</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>usuario(idUsuario)</code> CASCADE, IDX</td><td>Não</td><td><code>1</code></td><td>Conta proprietária do registro (isolamento Multi-Tenant).</td></tr>
+<tr><td><code>nomeCliente</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>NN</td><td>Não</td><td>—</td><td>Nome completo ou razão social do cliente.</td></tr>
+<tr><td><code>email</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>NN</td><td>Não</td><td>—</td><td>Endereço de e-mail para contato e envio de comprovantes.</td></tr>
+<tr><td><code>telefone</code></td><td><code>TEXT</code></td><td><code>VARCHAR(20)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Telefone ou WhatsApp do cliente.</td></tr>
+<tr><td><code>endereco</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Logradouro e número para entrega/faturamento.</td></tr>
+<tr><td><code>cidade</code></td><td><code>TEXT</code></td><td><code>VARCHAR(100)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Município do cliente.</td></tr>
+<tr><td><code>uf</code></td><td><code>TEXT</code></td><td><code>VARCHAR(2)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Sigla da Unidade Federativa (ex.: <code>SP</code>, <code>RJ</code>, <code>MG</code>).</td></tr>
+</tbody></table></div>
+<h3>4.3 Tabela <code>fornecedor</code> (Parceiros e Distribuidores)</h3>
+<div class="table-wrap"><table><thead><tr><th>Coluna</th><th>Tipo PostgreSQL (Supabase)</th><th>Tipo MySQL</th><th>Chave / Restrição</th><th>Nulo</th><th>Padrão</th><th>Descrição Funcional</th></tr></thead><tbody>
+<tr><td><code>idFornecedor</code></td><td><code>INTEGER</code> (IDENTITY)</td><td><code>INT AUTO_INCREMENT</code></td><td><span class="badge badge-pk">PK</span></td><td>Não</td><td>Auto</td><td>Identificador único do fornecedor.</td></tr>
+<tr><td><code>idUsuario</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>usuario(idUsuario)</code> CASCADE, IDX</td><td>Não</td><td><code>1</code></td><td>Conta proprietária do registro (isolamento Multi-Tenant).</td></tr>
+<tr><td><code>nomeFornecedor</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>NN</td><td>Não</td><td>—</td><td>Razão social ou nome fantasia do fornecedor.</td></tr>
+<tr><td><code>segmento</code></td><td><code>TEXT</code></td><td><code>VARCHAR(100)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Ramo comercial (usado também para inferência de perfil na busca web PLM).</td></tr>
+<tr><td><code>cnpj</code></td><td><code>TEXT</code></td><td><code>VARCHAR(18)</code></td><td>NN</td><td>Não</td><td>—</td><td>Cadastro Nacional da Pessoa Jurídica do fornecedor.</td></tr>
+<tr><td><code>email</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>E-mail comercial para cotações e pedidos de reposição.</td></tr>
+<tr><td><code>telefone</code></td><td><code>TEXT</code></td><td><code>VARCHAR(20)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Telefone/WhatsApp comercial (usado na cotação direta via WhatsApp).</td></tr>
+<tr><td><code>endereco</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Endereço físico da distribuidora/fábrica.</td></tr>
+<tr><td><code>cidade</code></td><td><code>TEXT</code></td><td><code>VARCHAR(100)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Município do fornecedor.</td></tr>
+<tr><td><code>uf</code></td><td><code>TEXT</code></td><td><code>VARCHAR(2)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Sigla da Unidade Federativa.</td></tr>
+</tbody></table></div>
+<h3>4.4 Tabela <code>produto</code> (Catálogo, Estoque, WMS e Controle FEFO)</h3>
+<div class="table-wrap"><table><thead><tr><th>Coluna</th><th>Tipo PostgreSQL (Supabase)</th><th>Tipo MySQL</th><th>Chave / Restrição</th><th>Nulo</th><th>Padrão</th><th>Descrição Funcional</th></tr></thead><tbody>
+<tr><td><code>idProduto</code></td><td><code>INTEGER</code> (IDENTITY)</td><td><code>INT AUTO_INCREMENT</code></td><td><span class="badge badge-pk">PK</span></td><td>Não</td><td>Auto</td><td>Identificador único do SKU no catálogo.</td></tr>
+<tr><td><code>idUsuario</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>usuario(idUsuario)</code> CASCADE, IDX</td><td>Não</td><td><code>1</code></td><td>Conta proprietária do produto (isolamento Multi-Tenant).</td></tr>
+<tr><td><code>idFornecedor</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>fornecedor(idFornecedor)</code> SET NULL</td><td>Sim</td><td><code>NULL</code></td><td>Fornecedor principal associado ao produto.</td></tr>
+<tr><td><code>codigoBarras</code></td><td><code>TEXT</code></td><td><code>VARCHAR(20)</code></td><td>IDX (<code>idx_prod_ean</code>)</td><td>Sim</td><td><code>NULL</code></td><td>Código de barras EAN-13 / GTIN usado em etiquetas e PDV.</td></tr>
+<tr><td><code>nomeProduto</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>NN</td><td>Não</td><td>—</td><td>Nome comercial do produto.</td></tr>
+<tr><td><code>categoria</code></td><td><code>TEXT</code></td><td><code>VARCHAR(100)</code></td><td>IDX (<code>idx_prod_cat</code>)</td><td>Sim</td><td><code>NULL</code></td><td>Categoria comercial (ex.: <code>Bebidas</code>, <code>Informatica</code>, <code>Cosméticos</code>).</td></tr>
+<tr><td><code>preco</code></td><td><code>DOUBLE PRECISION</code></td><td><code>DECIMAL(10,2)</code></td><td>NN</td><td>Não</td><td><code>0</code></td><td>Preço unitário de venda atual ao consumidor (em R$).</td></tr>
+<tr><td><code>precoCusto</code></td><td><code>DOUBLE PRECISION</code></td><td><code>DECIMAL(10,2)</code></td><td>NN</td><td>Não</td><td><code>0</code></td><td>Custo unitário médio (CMP) usado no cálculo de margem e capital alocado.</td></tr>
+<tr><td><code>quantidade</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><code>CHECK (quantidade &gt;= 0)</code>, NN</td><td>Não</td><td><code>0</code></td><td>Saldo físico atual disponível em estoque.</td></tr>
+<tr><td><code>estoqueMinimo</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td>NN</td><td>Não</td><td><code>10</code></td><td>Ponto de pedido que dispara alertas de estoque crítico e sugestões de compra.</td></tr>
+<tr><td><code>localizacao</code></td><td><code>TEXT</code></td><td><code>VARCHAR(60)</code></td><td>NN</td><td>Não</td><td><code>'A-01-01'</code></td><td>Endereço logístico WMS (Corredor-Prateleira-Nível) usado no Picking List.</td></tr>
+<tr><td><code>descricao</code></td><td><code>TEXT</code></td><td><code>TEXT</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Especificações técnicas e observações do item.</td></tr>
+<tr><td><code>nomeFornecedor</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Nome de respaldo do fornecedor (desnormalização controlada).</td></tr>
+<tr><td><code>lote</code></td><td><code>TEXT</code></td><td><code>VARCHAR(50)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Código do lote de fabricação para rastreabilidade sanitária/logística.</td></tr>
+<tr><td><code>dataValidade</code></td><td><code>TEXT</code></td><td><code>DATE</code></td><td>IDX (<code>idx_prod_fefo</code>)</td><td>Sim</td><td><code>NULL</code></td><td>Data de vencimento do lote (base para alertas FEFO e fase Declínio do PLM).</td></tr>
+<tr><td><code>imagem</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Nome do arquivo de imagem/foto do produto.</td></tr>
+</tbody></table></div>
+<h3>4.5 Tabela <code>movimento</code> (Auditoria Kardex, PDV e Estornos)</h3>
+<div class="table-wrap"><table><thead><tr><th>Coluna</th><th>Tipo PostgreSQL (Supabase)</th><th>Tipo MySQL</th><th>Chave / Restrição</th><th>Nulo</th><th>Padrão</th><th>Descrição Funcional</th></tr></thead><tbody>
+<tr><td><code>idMovimento</code></td><td><code>INTEGER</code> (IDENTITY)</td><td><code>INT AUTO_INCREMENT</code></td><td><span class="badge badge-pk">PK</span></td><td>Não</td><td>Auto</td><td>Identificador único do lançamento no livro Kardex.</td></tr>
+<tr><td><code>idUsuario</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>usuario(idUsuario)</code> CASCADE, IDX</td><td>Não</td><td><code>1</code></td><td>Conta/operador que efetuou o lançamento.</td></tr>
+<tr><td><code>codigoPedido</code></td><td><code>TEXT</code></td><td><code>VARCHAR(50)</code></td><td>IDX (<code>idx_movimento_pedido</code>)</td><td>Sim</td><td><code>NULL</code></td><td>Código agrupador de múltiplos itens de um mesmo pedido/recibo PDV.</td></tr>
+<tr><td><code>idProduto</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>produto(idProduto)</code> CASCADE, NN</td><td>Não</td><td>—</td><td>Produto movimentado.</td></tr>
+<tr><td><code>idCliente</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>cliente(idCliente)</code> SET NULL</td><td>Sim</td><td><code>NULL</code></td><td>Cliente destinatário (em movimentações do tipo <code>SAIDA</code>).</td></tr>
+<tr><td><code>idFornecedor</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><span class="badge badge-fk">FK</span> -&gt; <code>fornecedor(idFornecedor)</code> SET NULL</td><td>Sim</td><td><code>NULL</code></td><td>Fornecedor de origem (em movimentações do tipo <code>ENTRADA</code>).</td></tr>
+<tr><td><code>tipoMovimento</code></td><td><code>TEXT</code></td><td><code>ENUM('ENTRADA','SAIDA')</code></td><td>NN</td><td>Não</td><td>—</td><td>Natureza da operação de estoque (<code>ENTRADA</code> ou <code>SAIDA</code>).</td></tr>
+<tr><td><code>quantidade</code></td><td><code>INTEGER</code></td><td><code>INT</code></td><td><code>CHECK (quantidade &gt; 0)</code>, NN</td><td>Não</td><td>—</td><td>Quantidade de unidades movimentadas na operação.</td></tr>
+<tr><td><code>observacao</code></td><td><code>TEXT</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Anotações operacionais do operador (ex.: venda balcão, reposição).</td></tr>
+<tr><td><code>lote</code></td><td><code>TEXT</code></td><td><code>VARCHAR(50)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Lote específico movimentado na operação.</td></tr>
+<tr><td><code>dataValidade</code></td><td><code>TEXT</code></td><td><code>DATE</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Validade do lote registrado no momento da movimentação.</td></tr>
+<tr><td><code>motivoAjuste</code></td><td><code>TEXT</code></td><td><code>VARCHAR(100)</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Justificativa em casos de inventário, quebra ou ajuste manual.</td></tr>
+<tr><td><code>precoUnitario</code></td><td><code>DOUBLE PRECISION</code></td><td><code>DECIMAL(10,2)</code></td><td>NN</td><td>Não</td><td><code>0</code></td><td>Preço unitário praticado na data do lançamento (snapshot histórico).</td></tr>
+<tr><td><code>custoUnitario</code></td><td><code>DOUBLE PRECISION</code></td><td><code>DECIMAL(10,2)</code></td><td>NN</td><td>Não</td><td><code>0</code></td><td>Custo unitário praticado na data do lançamento (base do CMV).</td></tr>
+<tr><td><code>valorTotal</code></td><td><code>DOUBLE PRECISION</code></td><td><code>DECIMAL(10,2)</code></td><td>NN</td><td>Não</td><td><code>0</code></td><td>Valor total calculado da movimentação (<code>quantidade * precoUnitario</code>).</td></tr>
+<tr><td><code>dataMovimento</code></td><td><code>TEXT</code></td><td><code>DATETIME</code></td><td>IDX (<code>idx_mov_bi</code>, <code>idx_mov_kardex</code>), NN</td><td>Não</td><td><code>CURRENT_TIMESTAMP</code></td><td>Data e hora exatas do registro para ordenação cronológica do Kardex.</td></tr>
+<tr><td><code>dataDevolucao</code></td><td><code>TEXT</code></td><td><code>DATETIME</code></td><td>—</td><td>Sim</td><td><code>NULL</code></td><td>Data/hora do estorno/devolução; quando preenchida, anula o item nos cálculos de receita.</td></tr>
+</tbody></table></div>
+<hr>
+<h2>5. Índices de Performance e Views Analíticas</h2>
+<h3>5.1 Estratégia de Indexação</h3>
+<ul>
+<li><strong>Isolamento Multi-Tenant:</strong> <code>idx_cli_usuario</code>, <code>idx_forn_usuario</code>, <code>idx_prod_usuario</code> e <code>idx_mov_usuario</code> aceleram o filtro obrigatório por <code>idUsuario</code> em todas as consultas.</li>
+<li><strong>Operação Logística e PDV:</strong> <code>idx_prod_fefo (idUsuario, dataValidade)</code>, <code>idx_prod_ean (idUsuario, codigoBarras)</code>, <code>idx_prod_cat (idUsuario, categoria)</code> e <code>idx_movimento_pedido (codigoPedido)</code>.</li>
+<li><strong>Inteligência de Negócios e Auditoria:</strong> <code>idx_mov_bi (idUsuario, tipoMovimento, dataMovimento)</code> e <code>idx_mov_kardex (idUsuario, idProduto, dataMovimento)</code>.</li>
+</ul>
+<h3>5.2 Views Analíticas (<code>sql/schema_completo.sql</code>)</h3>
+<ol>
+<li><strong><code>vw_estoque_critico</code>:</strong> consolida em tempo real os produtos com saldo menor ou igual ao <code>estoqueMinimo</code> ou com <code>dataValidade</code> vencendo nos próximos 30 dias, já trazendo <code>diasParaVencer</code> e o telefone do fornecedor para reposição imediata.</li>
+<li><strong><code>vw_resumo_financeiro_produto</code>:</strong> agrega por SKU o saldo atual, o capital imobilizado a custo (<code>quantidade <em> precoCusto</code>), o valor potencial de venda (<code>quantidade </em> preco</code>), o total de unidades vendidas (desconsiderando estornos onde <code>dataDevolucao IS NOT NULL</code>) e a receita acumulada.</li>
+</ol>
+
+  </article>
+</body>
+</html>

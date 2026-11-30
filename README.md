@@ -1,110 +1,103 @@
 # 🐜 MVM Estoque & Logística
 
-> **Sistema Inteligente de Controle de Armazém, Auditoria Kardex e Gestão de Estoque**  
-> Trabalho de Conclusão de Curso (TCC) — Desenvolvimento Web & Banco de Dados.
+> **Sistema Inteligente de Controle de Armazém, Ciclo de Vida (PLM), Auditoria Kardex e Gestão Comercial (SaaS)**  
+> Trabalho de Conclusão de Curso (TCC) — Técnico em Desenvolvimento de Sistemas (SENAI Ourinhos — PSOF3)  
+> **Autores:** Vitor Alexandre Bazzo Cardoso, Murilo Donizeti Garcia e Murilo Bachiega Reis
+
+[![Deploy Vercel](https://img.shields.io/badge/Deploy-Vercel%20Online-00704A?style=for-the-badge&logo=vercel)](https://mvm-estoque.vercel.app)
+[![Banco de Dados](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase)](https://supabase.com)
+
+---
+
+## 🌐 Acesso Online (Produção)
+
+- **URL Ativa:** [https://mvm-estoque.vercel.app](https://mvm-estoque.vercel.app)
+- **Repositório Oficial:** [https://github.com/Vitor-Bazzo/mvm-estoque](https://github.com/Vitor-Bazzo/mvm-estoque)
 
 ---
 
 ## 📋 Sobre o Projeto
 
-O **MVM Estoque** é uma plataforma web completa desenvolvida para solucionar desafios reais de pequenas e médias empresas na gestão de mercadorias: rupturas de estoque, perda de produtos por validade, controle de custos e falta de auditoria de movimentações.
+O **MVM Gestão de Estoque** é uma plataforma web **SaaS Multi-Tenant** desenvolvida para eliminar o controle manual de inventário em pequenas, médias e grandes empresas — com foco inicial nos gargalos operacionais da empresa **M.A.F. de Sousa & Cia. Ltda.**
 
-Construído com foco em **agilidade operacional**, o sistema conta com uma interface limpa, rápida e intuitiva, eliminando a sobrecarga de planilhas complexas e trazendo inteligência de dados para a rotina diária.
-
----
-
-## ✨ Principais Funcionalidades
-
-- **📊 Dashboard BI Executivo:**
-  - Métricas de valor total do estoque, itens críticos, giro e movimentações semanais.
-  - Alerta de validade inteligente pelo método **FEFO** (*First-Expired, First-Out*).
-- **📑 Ficha Kardex Intuitiva:**
-  - Auditoria contábil completa por item, calculando o **Custo Médio Ponderado (CMP)** e o saldo acumulado histórico.
-- **🔄 Movimentações de Estoque:**
-  - Registro ágil de **Entradas**, **Saídas** e **Devoluções**.
-  - Drawer rápido de expedição com animação interativa de envio do caminhão.
-- **🧾 Recibos Térmicos e Etiquetas:**
-  - Emissão de comprovantes de conferência/expedição formatados para impressoras térmicas (58mm/80mm).
-  - Geração de etiquetas de prateleira/gôndola com dados de lote e validade.
-- **👥 Cadastros Integrados:**
-  - Controle de Produtos (com fotos), Clientes e Fornecedores.
-- **🌓 Design Moderno & Experiência de Uso:**
-  - Modo Escuro e Modo Claro com chaveamento instantâneo.
-  - PWA (Progressive Web App) com Service Worker para navegação suave e cache offline.
-  - Identidade visual com o mascote oficial **A Formiga Operadora MVM**.
+O sistema combina controle operacional diário (PDV, entradas, saídas, estornos, lotes e validade FEFO) com camadas de inteligência estratégica (**Dashboard BI**, **Curva ABC**, **Gestão do Ciclo de Vida dos Produtos — PLM** e **busca de oportunidades no Mercado Livre**).
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## ✨ Principais Funcionalidades (10 Módulos + Recursos Transversais)
 
-- **Back-end:** PHP 8.x (Arquitetura Procedural/Modular com PDO & MySQLi)
-- **Banco de Dados:** MySQL / MariaDB
-- **Front-end:** HTML5 Semântico, CSS3 Moderno (Vanilla CSS), JavaScript Vanilla (ES6+)
-- **Bibliotecas:** Chart.js (gráficos), PHPMailer (notificações)
-- **Servidor Local:** Apache (XAMPP / WampServer)
+- **📊 Dashboard BI Executivo:** Faturamento, CMV, Lucro Bruto, gráficos interativos (ApexCharts), **Curva ABC (Pareto 80/20)** e alertas críticos de estoque mínimo e validades **FEFO**.
+- **📦 Catálogo de Produtos (CRUD + WMS):** Gestão de SKUs com fotos, preço de venda, custo médio (CMP), lote, validade, localização WMS (`Corredor-Prateleira-Nível`) e consulta automática por código de barras **EAN-13**.
+- **🔄 Vendas & Movimento (PDV):** Carrinho multi-itens agrupado por pedido, validação de saldo físico, snapshot histórico de preço/custo, **Recibo Térmico (80mm/A4)**, **Picking List WMS** e estorno/devolução com recomposição de saldo.
+- **📜 Ficha Kardex:** Auditoria cronológica imutável de entradas, saídas e estornos por produto e período, com exportação em Excel e PDF.
+- **🏷️ Etiquetas & Barras:** Gerador em lote de etiquetas de gôndola com código de barras EAN-13, lote e localização WMS.
+- **♻️ Ciclo de Vida dos Produtos (PLM):** Classificação automática em 4 fases (*Lançamento*, *Crescimento*, *Maturidade* e *Declínio / Risco*), ação promocional (-15%) em 1 clique e pesquisa dinâmica de novos produtos com link direto para o **Mercado Livre** e importação instantânea.
+- **👥 Carteira de Clientes & 🏢 Fornecedores:** CRUD completo com isolamento Multi-Tenant e cotação rápida via WhatsApp.
+- **💎 Planos & Assinatura SaaS:** Precificação B2B para pequenas (*Essencial*), médias (*Padrão Comercial*) e grandes empresas (*Premium Enterprise — Preços a consultar*).
+- **🔐 Segurança & LGPD:** Login com campos limpos (`autocomplete="off"`), hash criptográfico de senhas, proteção CSRF, isolamento por `idUsuario` e aceite obrigatório dos Termos de Uso & Política de Privacidade (LGPD).
+- **🔌 API REST v1 & Exportações:** Endpoint JSON autenticado (`/api/v1/estoque.php`), documentação interativa (`/docs/api_docs.php`) e exportações em Excel/CSV e PDF (Balanço Mensal e Inventário Físico).
+- **🌓 UI/UX Moderna:** Tema Claro/Escuro, menu lateral recolhível, busca instantânea em tabelas e modal global estilizado (`mvmConfirm`/`mvmAlert`).
 
 ---
 
-## 🚀 Instalação e Execução Local
+## 🛠️ Arquitetura e Tecnologias Utilizadas
 
-### Pré-requisitos:
-- [XAMPP](https://www.apachefriends.org/) (com PHP 8.0+ e MySQL ativos).
+- **Front-end:** HTML5, CSS3 (Tema Claro/Escuro responsivo), JavaScript ES6+, ApexCharts
+- **Back-end Nuvem (Produção):** Node.js v22 Serverless (`api/index.js` na Vercel)
+- **Back-end Local:** PHP 8.x (Apache / XAMPP)
+- **Banco de Dados:** PostgreSQL em nuvem (**Supabase REST API** — `sql/supabase_schema.sql`) e MySQL/MariaDB local (`sql/schema_completo.sql`)
+- **CI/CD:** GitHub + Deploy automático na Vercel (`scripts/vercel_build.js`)
 
-### Passo a Passo:
+---
 
-1. **Clonar o Repositório:**
+## 🚀 Como Executar
+
+### 1. Em Produção (Vercel + Supabase)
+1. Importe o repositório `https://github.com/Vitor-Bazzo/mvm-estoque` na Vercel.
+2. Execute o script `sql/supabase_schema.sql` no **SQL Editor** do seu projeto no Supabase.
+3. Configure as variáveis de ambiente na Vercel:
+   - `SUPABASE_URL`: URL base do projeto Supabase (`https://<id>.supabase.co`)
+   - `SUPABASE_SERVICE_ROLE_KEY`: chave de serviço/secreta do Supabase
+4. Faça o deploy — a Vercel executa `node scripts/vercel_build.js` automaticamente.
+
+### 2. Em Ambiente Local (XAMPP + MySQL)
+1. **Clone o repositório:**
    ```bash
-   git clone https://github.com/SEU_USUARIO/NOME_DO_REPOSITORIO.git
+   git clone https://github.com/Vitor-Bazzo/mvm-estoque.git
    ```
-2. **Copiar para a pasta do Apache:**
-   Coloque a pasta do projeto dentro de `c:/xampp/htdocs/` (ex: `c:/xampp/htdocs/mvm/`).
-
-3. **Configurar o Banco de Dados:**
+2. **Mova para o diretório do Apache:**
+   Coloque a pasta em `C:\xampp\htdocs\mvm-estoque-main\`.
+3. **Importe o banco de dados:**
    - Abra o `phpMyAdmin` (`http://localhost/phpmyadmin/`).
-   - Crie uma base de dados chamada `bdmvm` com collation `utf8mb4_general_ci`.
-   - Clique em **Importar** e selecione o arquivo:
-     ```
-     sql/schema_completo.sql
-     ```
-   - Execute a importação (ou acesse `http://localhost/mvm/instalar.php` para instalação automática).
-
-4. **Acessar o Sistema:**
-   - Acesse no navegador: `http://localhost/mvm/` (ou caminho equivalente configurado).
-   - Efetue o login ou utilize o formulário de cadastro de operador.
+   - Importe o arquivo `sql/schema_completo.sql` (cria o banco `bdmvm`, as 5 tabelas, índices e 2 views analíticas).
+4. **Acesse no navegador:**
+   `http://localhost/mvm-estoque-main/`
 
 ---
 
-## 📁 Estrutura de Diretórios Organizada
+## 📁 Estrutura de Diretórios
 
 ```text
 mvm-estoque/
-├── api/                  # APIs RESTful e proxy de consulta EAN/GTIN
-├── config/               # Conexão com banco, autenticação, alertas e upload
-├── css/                  # Folhas de estilo modular (Power BI, temas, animações)
-├── docs/                 # Documentação interativa de APIs e Mascote oficial
-├── exportacao/           # Scripts de geração de relatórios Excel (.xlsx) e PDF
-├── img/                  # Logotipos, ícones e Mascote oficial vetorizado
-├── javaScript/           # Scripts front-end (gráficos BI, exportação, animações)
-├── modulos/              # Módulos do sistema organizados por contexto
-│   ├── auth/             # Login, logout e criação de conta
-│   ├── clientes/         # Listagem, cadastro, edição e exclusão de clientes
-│   ├── fornecedores/     # Listagem, cadastro, edição e exclusão de fornecedores
-│   ├── produtos/         # Catálogo de produtos, precificação e gestão de estoque
-│   ├── movimentos/       # Registro de entradas, vendas (carrinho), devoluções e recibos
-│   └── relatorios/       # Ficha Kardex com saldos e gerador de etiquetas de gôndola
-├── scripts/              # Scripts de cron agendado e disparo de alertas
-├── sql/                  # Scripts de banco de dados e dumps completos
-├── templates/            # Header dinâmico com navegação e footer do sistema
-├── uploads/              # Fotos dos produtos enviadas pelos operadores
-├── .htaccess             # Cabeçalhos de segurança e compatibilidade reversa
-├── index.php             # Página principal do sistema (Dashboard BI Executivo)
-└── sw.js                 # Service Worker do PWA (Progressive Web App)
+├── api/                  # Motor Serverless Vercel (index.js), consulta EAN-13 e sugestões PLM
+├── config/               # Conexão PHP/MySQL, motor BI, alertas por e-mail e uploads
+├── css/                  # Estilos responsivos (tema claro/escuro, Power BI, modais e animações)
+├── docs/                 # Documentação TCC (MER, Casos de Uso UML, Plano de Testes, API Docs e Mascote)
+├── exportacao/           # Relatórios exportáveis em Excel (.xlsx/.csv) e PDF
+├── img/                  # Logotipos e mascote oficial vetorial (SVG)
+├── javaScript/           # Scripts de tema, busca instantânea, modal global e animações
+├── lib/                  # Camada Node.js Serverless (db Supabase, layout, auth, CRUDs, BI/PLM e exports)
+├── modulos/              # Módulos PHP organizados (auth, produtos, clientes, fornecedores, movimentos, relatórios, planos)
+├── scripts/              # Cron de alertas, disparo de e-mail e build estático da Vercel
+├── sql/                  # Scripts SQL completos (supabase_schema.sql e schema_completo.sql)
+└── templates/            # Cabeçalho, menu lateral e rodapé globais
 ```
 
 ---
 
-## 👥 Autores & Créditos
+## 📚 Documentação Acadêmica (TCC)
 
-- **Projeto de TCC:** MVM Estoque & Logística
-- **Desenvolvimento:** Vitor Bazzo & Equipe
-- **Orientação:** Curso Técnico / Superior em Desenvolvimento de Sistemas
+- **TCC Completo (Word `.docx`):** `docs/TCC_MVM_ATUALIZADO_PSOF3.docx`
+- **MER Completo (Conceitual Peter Chen + Lógico Pé-de-Galinha + Dicionário de Dados):** `docs/MER_COMPLETO_TCC.html` / `.md` / `.svg`
+- **Plano e Relatório de Testes (28 casos de teste — 100% aprovados):** `docs/PLANO_E_RELATORIO_DE_TESTES_TCC.html` / `.md`
+- **Documentação Funcional + Diagrama de Casos de Uso (UML):** `docs/DOCUMENTACAO_FUNCOES_SISTEMA_TCC.html` / `.svg`

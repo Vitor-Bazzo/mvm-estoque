@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .title { font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .entity-box { fill: #f0fdf4; stroke: #00704A; stroke-width: 2.4; rx: 6; filter: url(#shadow); }
+      .entity-title { font-size: 14px; font-weight: 800; fill: #064e3b; text-anchor: middle; }
+      .rel-diamond { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; filter: url(#shadow); }
+      .rel-text { font-size: 11px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; }
+      .conn { stroke: #334155; stroke-width: 1.8; fill: none; }
+      .conn-attr { stroke: #94a3b8; stroke-width: 1.3; fill: none; }
+      .card { font-size: 11px; font-weight: 800; fill: #b91c1c; }
+      .attr-oval { fill: #ffffff; stroke: #64748b; stroke-width: 1.3; }
+      .attr-pk { fill: #fef9c3; stroke: #ca8a04; stroke-width: 1.6; }
+      .attr-text { font-size: 10.5px; fill: #1e293b; text-anchor: middle; }
+      .attr-pk-text { font-size: 10.5px; font-weight: 800; fill: #854d0e; text-anchor: middle; text-decoration: underline; }
+      .legend-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .legend-text { font-size: 11px; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Cabeçalho -->
+  <text x="620" y="34" text-anchor="middle" class="title">MODELO ENTIDADE-RELACIONAMENTO CONCEITUAL (NOTAÇÃO PETER CHEN)</text>
+  <text x="620" y="54" text-anchor="middle" class="subtitle">Sistema MVM Gestão de Estoque &amp; Inteligência Comercial — Arquitetura Multi-Tenant (SaaS)</text>
+  <line x1="40" y1="68" x2="1200" y2="68" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- ================= LINHAS DE CONEXÃO ENTRE ENTIDADES E LOSANGOS ================= -->
+  <!-- USUARIO <-> CLIENTE (possui) -->
+  <line x1="530" y1="165" x2="380" y2="165" class="conn"/>
+  <line x1="270" y1="165" x2="210" y2="165" class="conn"/>
+  <line x1="210" y1="165" x2="210" y2="255" class="conn"/>
+
+  <!-- USUARIO <-> FORNECEDOR (cadastra) -->
+  <line x1="710" y1="165" x2="860" y2="165" class="conn"/>
+  <line x1="970" y1="165" x2="1030" y2="165" class="conn"/>
+  <line x1="1030" y1="165" x2="1030" y2="255" class="conn"/>
+
+  <!-- USUARIO <-> PRODUTO (gerencia) -->
+  <line x1="620" y1="195" x2="620" y2="250" class="conn"/>
+  <line x1="620" y1="320" x2="620" y2="375" class="conn"/>
+
+  <!-- USUARIO <-> MOVIMENTO (registra) -->
+  <path d="M 555 195 L 430 195 L 430 480 L 430 620 L 530 620" class="conn"/>
+
+  <!-- FORNECEDOR <-> PRODUTO (fornece) -->
+  <line x1="945" y1="285" x2="860" y2="285" class="conn"/>
+  <line x1="860" y1="285" x2="860" y2="405" class="conn"/>
+  <line x1="860" y1="405" x2="710" y2="405" class="conn"/>
+
+  <!-- PRODUTO <-> MOVIMENTO (sofre) -->
+  <line x1="620" y1="435" x2="620" y2="495" class="conn"/>
+  <line x1="620" y1="565" x2="620" y2="615" class="conn"/>
+
+  <!-- CLIENTE <-> MOVIMENTO (destina-se / saída) -->
+  <line x1="210" y1="315" x2="210" y2="645" class="conn"/>
+  <line x1="210" y1="645" x2="290" y2="645" class="conn"/>
+  <line x1="400" y1="645" x2="530" y2="645" class="conn"/>
+
+  <!-- FORNECEDOR <-> MOVIMENTO (origina / entrada) -->
+  <line x1="1030" y1="315" x2="1030" y2="645" class="conn"/>
+  <line x1="1030" y1="645" x2="945" y2="645" class="conn"/>
+  <line x1="835" y1="645" x2="710" y2="645" class="conn"/>
+
+  <!-- ================= ATRIBUTOS PRINCIPAIS (ELIPSES) ================= -->
+  <!-- Atributos de USUARIO (acima) -->
+  <line x1="560" y1="135" x2="490" y2="102" class="conn-attr"/>
+  <line x1="620" y1="135" x2="620" y2="102" class="conn-attr"/>
+  <line x1="680" y1="135" x2="755" y2="102" class="conn-attr"/>
+  <ellipse cx="475" cy="96" rx="54" ry="15" class="attr-pk"/><text x="475" y="100" class="attr-pk-text">idUsuario</text>
+  <ellipse cx="620" cy="96" rx="68" ry="15" class="attr-oval"/><text x="620" y="100" class="attr-text">nome / email</text>
+  <ellipse cx="770" cy="96" rx="68" ry="15" class="attr-oval"/><text x="770" y="100" class="attr-text">plano / apiToken</text>
+
+  <!-- Atributos de CLIENTE (esquerda) -->
+  <line x1="125" y1="268" x2="95" y2="235" class="conn-attr"/>
+  <line x1="125" y1="285" x2="95" y2="285" class="conn-attr"/>
+  <line x1="125" y1="302" x2="95" y2="335" class="conn-attr"/>
+  <ellipse cx="72" cy="225" rx="48" ry="15" class="attr-pk"/><text x="72" y="229" class="attr-pk-text">idCliente</text>
+  <ellipse cx="68" cy="285" rx="52" ry="15" class="attr-oval"/><text x="68" y="289" class="attr-text">nome / email</text>
+  <ellipse cx="72" cy="345" rx="50" ry="15" class="attr-oval"/><text x="72" y="349" class="attr-text">cidade / UF</text>
+
+  <!-- Atributos de FORNECEDOR (direita) -->
+  <line x1="1115" y1="268" x2="1145" y2="235" class="conn-attr"/>
+  <line x1="1115" y1="285" x2="1145" y2="285" class="conn-attr"/>
+  <line x1="1115" y1="302" x2="1145" y2="335" class="conn-attr"/>
+  <ellipse cx="1165" cy="225" rx="56" ry="15" class="attr-pk"/><text x="1165" y="229" class="attr-pk-text">idFornecedor</text>
+  <ellipse cx="1165" cy="285" rx="56" ry="15" class="attr-oval"/><text x="1165" y="289" class="attr-text">nome / CNPJ</text>
+  <ellipse cx="1165" cy="345" rx="56" ry="15" class="attr-oval"/><text x="1165" y="349" class="attr-text">segmento / UF</text>
+
+  <!-- Atributos de PRODUTO (esquerda do bloco) -->
+  <line x1="530" y1="388" x2="485" y2="352" class="conn-attr"/>
+  <line x1="530" y1="405" x2="485" y2="405" class="conn-attr"/>
+  <line x1="530" y1="422" x2="485" y2="458" class="conn-attr"/>
+  <ellipse cx="475" cy="344" rx="52" ry="15" class="attr-pk"/><text x="475" y="348" class="attr-pk-text">idProduto</text>
+  <ellipse cx="458" cy="405" rx="64" ry="15" class="attr-oval"/><text x="458" y="409" class="attr-text">EAN / preço / qtd</text>
+  <ellipse cx="472" cy="466" rx="62" ry="15" class="attr-oval"/><text x="472" y="470" class="attr-text">WMS / lote / FEFO</text>
+
+  <!-- Atributos de MOVIMENTO (abaixo) -->
+  <line x1="565" y1="675" x2="490" y2="710" class="conn-attr"/>
+  <line x1="620" y1="675" x2="620" y2="710" class="conn-attr"/>
+  <line x1="675" y1="675" x2="755" y2="710" class="conn-attr"/>
+  <ellipse cx="475" cy="718" rx="58" ry="15" class="attr-pk"/><text x="475" y="722" class="attr-pk-text">idMovimento</text>
+  <ellipse cx="620" cy="718" rx="68" ry="15" class="attr-oval"/><text x="620" y="722" class="attr-text">tipo / qtd / valor</text>
+  <ellipse cx="775" cy="718" rx="74" ry="15" class="attr-oval"/><text x="775" y="722" class="attr-text">pedido / data / estorno</text>
+
+  <!-- ================= LOSANGOS DE RELACIONAMENTO ================= -->
+  <!-- possui (USUARIO - CLIENTE) -->
+  <polygon points="325,135 380,165 325,195 270,165" class="rel-diamond"/>
+  <text x="325" y="169" class="rel-text">possui</text>
+
+  <!-- cadastra (USUARIO - FORNECEDOR) -->
+  <polygon points="915,135 970,165 915,195 860,165" class="rel-diamond"/>
+  <text x="915" y="169" class="rel-text">cadastra</text>
+
+  <!-- gerencia (USUARIO - PRODUTO) -->
+  <polygon points="620,250 675,285 620,320 565,285" class="rel-diamond"/>
+  <text x="620" y="289" class="rel-text">gerencia</text>
+
+  <!-- registra (USUARIO - MOVIMENTO) -->
+  <polygon points="430,505 480,535 430,565 380,535" class="rel-diamond"/>
+  <text x="430" y="539" class="rel-text">registra</text>
+
+  <!-- fornece (FORNECEDOR - PRODUTO) -->
+  <polygon points="860,315 915,345 860,375 805,345" class="rel-diamond"/>
+  <text x="860" y="349" class="rel-text">fornece</text>
+
+  <!-- sofre (PRODUTO - MOVIMENTO) -->
+  <polygon points="620,495 675,530 620,565 565,530" class="rel-diamond"/>
+  <text x="620" y="534" class="rel-text">sofre</text>
+
+  <!-- destina-se (CLIENTE - MOVIMENTO) -->
+  <polygon points="345,615 400,645 345,675 290,645" class="rel-diamond"/>
+  <text x="345" y="649" class="rel-text">destina-se</text>
+
+  <!-- origina (FORNECEDOR - MOVIMENTO) -->
+  <polygon points="890,615 945,645 890,675 835,645" class="rel-diamond"/>
+  <text x="890" y="649" class="rel-text">origina</text>
+
+  <!-- ================= ENTIDADES (RETÂNGULOS) ================= -->
+  <rect x="530" y="135" width="180" height="60" class="entity-box"/>
+  <text x="620" y="170" class="entity-title">USUARIO</text>
+
+  <rect x="125" y="255" width="170" height="60" class="entity-box"/>
+  <text x="210" y="290" class="entity-title">CLIENTE</text>
+
+  <rect x="945" y="255" width="170" height="60" class="entity-box"/>
+  <text x="1030" y="290" class="entity-title">FORNECEDOR</text>
+
+  <rect x="530" y="375" width="180" height="60" class="entity-box"/>
+  <text x="620" y="410" class="entity-title">PRODUTO</text>
+
+  <rect x="530" y="615" width="180" height="60" class="entity-box"/>
+  <text x="620" y="650" class="entity-title">MOVIMENTO</text>
+
+  <!-- ================= CARDINALIDADES (MÍNIMA, MÁXIMA) ================= -->
+  <!-- USUARIO - CLIENTE -->
+  <text x="492" y="158" class="card">(1,1)</text>
+  <text x="218" y="246" class="card">(0,N)</text>
+
+  <!-- USUARIO - FORNECEDOR -->
+  <text x="720" y="158" class="card">(1,1)</text>
+  <text x="992" y="246" class="card">(0,N)</text>
+
+  <!-- USUARIO - PRODUTO -->
+  <text x="628" y="220" class="card">(1,1)</text>
+  <text x="628" y="364" class="card">(0,N)</text>
+
+  <!-- USUARIO - MOVIMENTO -->
+  <text x="488" y="188" class="card">(1,1)</text>
+  <text x="492" y="612" class="card">(0,N)</text>
+
+  <!-- FORNECEDOR - PRODUTO -->
+  <text x="905" y="278" class="card">(0,1)</text>
+  <text x="722" y="398" class="card">(0,N)</text>
+
+  <!-- PRODUTO - MOVIMENTO -->
+  <text x="628" y="460" class="card">(1,1)</text>
+  <text x="628" y="606" class="card">(0,N)</text>
+
+  <!-- CLIENTE - MOVIMENTO -->
+  <text x="218" y="335" class="card">(0,1)</text>
+  <text x="492" y="663" class="card">(0,N)</text>
+
+  <!-- FORNECEDOR - MOVIMENTO -->
+  <text x="992" y="335" class="card">(0,1)</text>
+  <text x="720" y="663" class="card">(0,N)</text>
+
+  <!-- ================= LEGENDA ================= -->
+  <rect x="40" y="756" width="1160" height="46" class="legend-box"/>
+  <rect x="60" y="770" width="28" height="18" fill="#f0fdf4" stroke="#00704A" stroke-width="1.8" rx="3"/>
+  <text x="96" y="783" class="legend-text">Entidade Forte</text>
+
+  <polygon points="225,768 242,779 225,790 208,779" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="252" y="783" class="legend-text">Relacionamento</text>
+
+  <ellipse cx="385" cy="779" rx="22" ry="10" class="attr-pk"/>
+  <text x="415" y="783" class="legend-text">Atributo Identificador (Chave Primária)</text>
+
+  <ellipse cx="660" cy="779" rx="22" ry="10" class="attr-oval"/>
+  <text x="690" y="783" class="legend-text">Atributos Descritivos</text>
+
+  <text x="850" y="783" class="legend-text"><tspan fill="#b91c1c" font-weight="800">(min,máx)</tspan> Cardinalidade (Notação Conceitual)</text>
+</svg>

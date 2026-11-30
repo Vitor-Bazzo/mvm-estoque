@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 960" width="1320" height="960" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .title { font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .tbl-bg { fill: #ffffff; stroke: #334155; stroke-width: 1.6; rx: 8; filter: url(#cardShadow); }
+      .tbl-head { fill: #00704A; }
+      .tbl-head-txt { font-size: 13px; font-weight: 800; fill: #ffffff; }
+      .col-txt { font-size: 11px; fill: #1e293b; font-family: Consolas, 'JetBrains Mono', monospace; }
+      .col-type { font-size: 10.5px; fill: #64748b; text-anchor: end; font-family: Consolas, monospace; }
+      .pk-badge { fill: #fef08a; stroke: #ca8a04; stroke-width: 1; rx: 3; }
+      .pk-txt { font-size: 9px; font-weight: 800; fill: #854d0e; text-anchor: middle; }
+      .fk-badge { fill: #dbeafe; stroke: #2563eb; stroke-width: 1; rx: 3; }
+      .fk-txt { font-size: 9px; font-weight: 800; fill: #1e40af; text-anchor: middle; }
+      .uq-badge { fill: #f3e8ff; stroke: #7e22ce; stroke-width: 1; rx: 3; }
+      .uq-txt { font-size: 9px; font-weight: 800; fill: #6b21a8; text-anchor: middle; }
+      .rel-line { stroke: #334155; stroke-width: 1.7; fill: none; }
+      .rel-opt { stroke: #2563eb; stroke-width: 1.6; stroke-dasharray: 5,3; fill: none; }
+      .rel-lbl { font-size: 10px; font-weight: 700; fill: #475569; }
+      .cf { stroke: #334155; stroke-width: 1.8; fill: #ffffff; }
+      .cf-opt { stroke: #2563eb; stroke-width: 1.8; fill: #ffffff; }
+      .legend-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .legend-txt { font-size: 11px; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Cabeçalho -->
+  <text x="660" y="34" text-anchor="middle" class="title">MODELO LÓGICO / RELACIONAL (NOTAÇÃO PÉ-DE-GALINHA — CROW'S FOOT)</text>
+  <text x="660" y="54" text-anchor="middle" class="subtitle">MVM Gestão de Estoque — PostgreSQL (Supabase) / MySQL (XAMPP) • 5 Tabelas Normalizadas + Chaves e Cardinalidades</text>
+  <line x1="35" y1="68" x2="1285" y2="68" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- ================= RELACIONAMENTOS (LINHAS ORTOGONAIS + PÉ-DE-GALINHA) ================= -->
+  <!-- 1. usuario (1) -> cliente (0..N) -->
+  <path d="M 480 140 L 340 140 L 340 205 L 315 205" class="rel-line"/>
+  <!-- 1 obrigatório em usuario -->
+  <line x1="470" y1="132" x2="470" y2="148" class="cf"/>
+  <line x1="463" y1="132" x2="463" y2="148" class="cf"/>
+  <!-- 0..N em cliente -->
+  <line x1="315" y1="205" x2="328" y2="197" class="cf"/>
+  <line x1="315" y1="205" x2="328" y2="213" class="cf"/>
+  <circle cx="333" cy="205" r="4" class="cf"/>
+  <text x="355" y="133" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 2. usuario (1) -> fornecedor (0..N) -->
+  <path d="M 840 140 L 980 140 L 980 205 L 1005 205" class="rel-line"/>
+  <line x1="850" y1="132" x2="850" y2="148" class="cf"/>
+  <line x1="857" y1="132" x2="857" y2="148" class="cf"/>
+  <line x1="1005" y1="205" x2="992" y2="197" class="cf"/>
+  <line x1="1005" y1="205" x2="992" y2="213" class="cf"/>
+  <circle cx="987" cy="205" r="4" class="cf"/>
+  <text x="868" y="133" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 3. usuario (1) -> produto (0..N) -->
+  <path d="M 600 326 L 600 390 L 420 390 L 420 430" class="rel-line"/>
+  <line x1="592" y1="336" x2="608" y2="336" class="cf"/>
+  <line x1="592" y1="343" x2="608" y2="343" class="cf"/>
+  <line x1="420" y1="430" x2="412" y2="417" class="cf"/>
+  <line x1="420" y1="430" x2="428" y2="417" class="cf"/>
+  <circle cx="420" cy="412" r="4" class="cf"/>
+  <text x="455" y="383" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 4. usuario (1) -> movimento (0..N) -->
+  <path d="M 720 326 L 720 390 L 895 390 L 895 430" class="rel-line"/>
+  <line x1="712" y1="336" x2="728" y2="336" class="cf"/>
+  <line x1="712" y1="343" x2="728" y2="343" class="cf"/>
+  <line x1="895" y1="430" x2="887" y2="417" class="cf"/>
+  <line x1="895" y1="430" x2="903" y2="417" class="cf"/>
+  <circle cx="895" cy="412" r="4" class="cf"/>
+  <text x="742" y="383" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 5. produto (1) -> movimento (0..N) -->
+  <path d="M 595 570 L 725 570" class="rel-line"/>
+  <line x1="605" y1="562" x2="605" y2="578" class="cf"/>
+  <line x1="612" y1="562" x2="612" y2="578" class="cf"/>
+  <line x1="725" y1="570" x2="712" y2="562" class="cf"/>
+  <line x1="725" y1="570" x2="712" y2="578" class="cf"/>
+  <circle cx="707" cy="570" r="4" class="cf"/>
+  <text x="622" y="558" class="rel-lbl">1 : 0..N (CASCADE)</text>
+
+  <!-- 6. fornecedor (0..1) -> produto (0..N) [opcional] -->
+  <path d="M 1005 335 L 950 335 L 950 365 L 545 365 L 545 430" class="rel-opt"/>
+  <line x1="995" y1="327" x2="995" y2="343" class="cf-opt"/>
+  <circle cx="987" cy="335" r="4" class="cf-opt"/>
+  <line x1="545" y1="430" x2="537" y2="417" class="cf-opt"/>
+  <line x1="545" y1="430" x2="553" y2="417" class="cf-opt"/>
+  <circle cx="545" cy="412" r="4" class="cf-opt"/>
+  <text x="755" y="359" class="rel-lbl" fill="#2563eb">0..1 : 0..N (SET NULL)</text>
+
+  <!-- 7. cliente (0..1) -> movimento (0..N) [opcional - saída] -->
+  <path d="M 175 368 L 175 865 L 810 865 L 810 830" class="rel-opt"/>
+  <line x1="167" y1="378" x2="183" y2="378" class="cf-opt"/>
+  <circle cx="175" cy="386" r="4" class="cf-opt"/>
+  <line x1="810" y1="830" x2="802" y2="843" class="cf-opt"/>
+  <line x1="810" y1="830" x2="818" y2="843" class="cf-opt"/>
+  <circle cx="810" cy="848" r="4" class="cf-opt"/>
+  <text x="360" y="858" class="rel-lbl" fill="#2563eb">cliente (0..1) ─── movimento [SAÍDA] (0..N) • ON DELETE SET NULL</text>
+
+  <!-- 8. fornecedor (0..1) -> movimento (0..N) [opcional - entrada] -->
+  <path d="M 1145 408 L 1145 645 L 1085 645" class="rel-opt"/>
+  <line x1="1137" y1="418" x2="1153" y2="418" class="cf-opt"/>
+  <circle cx="1145" cy="426" r="4" class="cf-opt"/>
+  <line x1="1085" y1="645" x2="1098" y2="637" class="cf-opt"/>
+  <line x1="1085" y1="645" x2="1098" y2="653" class="cf-opt"/>
+  <circle cx="1103" cy="645" r="4" class="cf-opt"/>
+  <text x="1155" y="545" class="rel-lbl" fill="#2563eb">0..1 : 0..N</text>
+  <text x="1155" y="560" class="rel-lbl" fill="#2563eb">(SET NULL)</text>
+
+  <!-- ================= TABELA 1: usuario ================= -->
+  <g transform="translate(480, 86)">
+    <rect x="0" y="0" width="360" height="240" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L352 0 Q360 0 360 8 L360 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">usuario (Tenant / Operador)</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idUsuario</text><text x="348" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="uq-badge"/><text x="21" y="68" class="uq-txt">UQ</text>
+    <text x="38" y="69" class="col-txt">nomeUsuario</text><text x="348" y="69" class="col-type">VARCHAR(50) NN</text>
+    <rect x="10" y="76" width="22" height="14" class="uq-badge"/><text x="21" y="86" class="uq-txt">UQ</text>
+    <text x="38" y="87" class="col-txt">emailUsuario</text><text x="348" y="87" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="105" class="col-txt">senhaUsuario</text><text x="348" y="105" class="col-type">TEXT (Hash) NN</text>
+    <text x="38" y="123" class="col-txt">planoAssinatura</text><text x="348" y="123" class="col-type">VARCHAR(30) NN</text>
+    <text x="38" y="141" class="col-txt">cicloPlano</text><text x="348" y="141" class="col-type">VARCHAR(15) NN</text>
+    <text x="38" y="159" class="col-txt">validadePlano</text><text x="348" y="159" class="col-type">DATE / TEXT</text>
+    <text x="38" y="177" class="col-txt">dataAceiteTermos</text><text x="348" y="177" class="col-type">TIMESTAMP</text>
+    <text x="38" y="195" class="col-txt">apiToken</text><text x="348" y="195" class="col-type">VARCHAR(80) UQ</text>
+    <text x="38" y="213" class="col-txt">tokenRecuperacao</text><text x="348" y="213" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="231" class="col-txt">expiraRecuperacao</text><text x="348" y="231" class="col-type">BIGINT / DATETIME</text>
+  </g>
+
+  <!-- ================= TABELA 2: cliente ================= -->
+  <g transform="translate(35, 178)">
+    <rect x="0" y="0" width="280" height="190" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L272 0 Q280 0 280 8 L280 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">cliente</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idCliente</text><text x="268" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="268" y="69" class="col-type">INT NN</text>
+    <text x="38" y="87" class="col-txt">nomeCliente</text><text x="268" y="87" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="105" class="col-txt">email</text><text x="268" y="105" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="123" class="col-txt">telefone</text><text x="268" y="123" class="col-type">VARCHAR(20)</text>
+    <text x="38" y="141" class="col-txt">endereco</text><text x="268" y="141" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="159" class="col-txt">cidade</text><text x="268" y="159" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="177" class="col-txt">uf</text><text x="268" y="177" class="col-type">VARCHAR(2)</text>
+  </g>
+
+  <!-- ================= TABELA 3: fornecedor ================= -->
+  <g transform="translate(1005, 178)">
+    <rect x="0" y="0" width="280" height="230" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L272 0 Q280 0 280 8 L280 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">fornecedor</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idFornecedor</text><text x="268" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="268" y="69" class="col-type">INT NN</text>
+    <text x="38" y="87" class="col-txt">nomeFornecedor</text><text x="268" y="87" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="105" class="col-txt">segmento</text><text x="268" y="105" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="123" class="col-txt">cnpj</text><text x="268" y="123" class="col-type">VARCHAR(18) NN</text>
+    <text x="38" y="141" class="col-txt">email</text><text x="268" y="141" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="159" class="col-txt">telefone</text><text x="268" y="159" class="col-type">VARCHAR(20)</text>
+    <text x="38" y="177" class="col-txt">endereco</text><text x="268" y="177" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="195" class="col-txt">cidade</text><text x="268" y="195" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="213" class="col-txt">uf</text><text x="268" y="213" class="col-type">VARCHAR(2)</text>
+  </g>
+
+  <!-- ================= TABELA 4: produto ================= -->
+  <g transform="translate(235, 430)">
+    <rect x="0" y="0" width="360" height="334" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L352 0 Q360 0 360 8 L360 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">produto (Catálogo / WMS / FEFO)</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idProduto</text><text x="348" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="348" y="69" class="col-type">INT NN</text>
+    <rect x="10" y="76" width="22" height="14" class="fk-badge"/><text x="21" y="86" class="fk-txt">FK</text>
+    <text x="38" y="87" class="col-txt">idFornecedor</text><text x="348" y="87" class="col-type">INT NULL</text>
+    <text x="38" y="105" class="col-txt">codigoBarras</text><text x="348" y="105" class="col-type">VARCHAR(20)</text>
+    <text x="38" y="123" class="col-txt">nomeProduto</text><text x="348" y="123" class="col-type">VARCHAR(255) NN</text>
+    <text x="38" y="141" class="col-txt">categoria</text><text x="348" y="141" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="159" class="col-txt">preco</text><text x="348" y="159" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="177" class="col-txt">precoCusto</text><text x="348" y="177" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="195" class="col-txt">quantidade</text><text x="348" y="195" class="col-type">INT (>= 0) NN</text>
+    <text x="38" y="213" class="col-txt">estoqueMinimo</text><text x="348" y="213" class="col-type">INT DEFAULT 10</text>
+    <text x="38" y="231" class="col-txt">localizacao</text><text x="348" y="231" class="col-type">VARCHAR(60) WMS</text>
+    <text x="38" y="249" class="col-txt">descricao</text><text x="348" y="249" class="col-type">TEXT</text>
+    <text x="38" y="267" class="col-txt">nomeFornecedor</text><text x="348" y="267" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="285" class="col-txt">lote</text><text x="348" y="285" class="col-type">VARCHAR(50)</text>
+    <text x="38" y="303" class="col-txt">dataValidade</text><text x="348" y="303" class="col-type">DATE / TEXT</text>
+    <text x="38" y="321" class="col-txt">imagem</text><text x="348" y="321" class="col-type">VARCHAR(255)</text>
+  </g>
+
+  <!-- ================= TABELA 5: movimento ================= -->
+  <g transform="translate(725, 430)">
+    <rect x="0" y="0" width="360" height="400" class="tbl-bg"/>
+    <path d="M0 8 Q0 0 8 0 L352 0 Q360 0 360 8 L360 32 L0 32 Z" class="tbl-head"/>
+    <text x="14" y="21" class="tbl-head-txt">movimento (Kardex / PDV / Estorno)</text>
+    <rect x="10" y="40" width="22" height="14" class="pk-badge"/><text x="21" y="50" class="pk-txt">PK</text>
+    <text x="38" y="51" class="col-txt" font-weight="700">idMovimento</text><text x="348" y="51" class="col-type">INT IDENTITY</text>
+    <rect x="10" y="58" width="22" height="14" class="fk-badge"/><text x="21" y="68" class="fk-txt">FK</text>
+    <text x="38" y="69" class="col-txt">idUsuario</text><text x="348" y="69" class="col-type">INT NN</text>
+    <text x="38" y="87" class="col-txt">codigoPedido</text><text x="348" y="87" class="col-type">VARCHAR(50)</text>
+    <rect x="10" y="94" width="22" height="14" class="fk-badge"/><text x="21" y="104" class="fk-txt">FK</text>
+    <text x="38" y="105" class="col-txt">idProduto</text><text x="348" y="105" class="col-type">INT NN</text>
+    <rect x="10" y="112" width="22" height="14" class="fk-badge"/><text x="21" y="122" class="fk-txt">FK</text>
+    <text x="38" y="123" class="col-txt">idCliente</text><text x="348" y="123" class="col-type">INT NULL</text>
+    <rect x="10" y="130" width="22" height="14" class="fk-badge"/><text x="21" y="140" class="fk-txt">FK</text>
+    <text x="38" y="141" class="col-txt">idFornecedor</text><text x="348" y="141" class="col-type">INT NULL</text>
+    <text x="38" y="159" class="col-txt">tipoMovimento</text><text x="348" y="159" class="col-type">ENTRADA | SAIDA</text>
+    <text x="38" y="177" class="col-txt">quantidade</text><text x="348" y="177" class="col-type">INT (> 0) NN</text>
+    <text x="38" y="195" class="col-txt">observacao</text><text x="348" y="195" class="col-type">VARCHAR(255)</text>
+    <text x="38" y="213" class="col-txt">lote</text><text x="348" y="213" class="col-type">VARCHAR(50)</text>
+    <text x="38" y="231" class="col-txt">dataValidade</text><text x="348" y="231" class="col-type">DATE / TEXT</text>
+    <text x="38" y="249" class="col-txt">motivoAjuste</text><text x="348" y="249" class="col-type">VARCHAR(100)</text>
+    <text x="38" y="267" class="col-txt">precoUnitario</text><text x="348" y="267" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="285" class="col-txt">custoUnitario</text><text x="348" y="285" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="303" class="col-txt">valorTotal</text><text x="348" y="303" class="col-type">DOUBLE / DEC(10,2)</text>
+    <text x="38" y="321" class="col-txt">dataMovimento</text><text x="348" y="321" class="col-type">TIMESTAMP NN</text>
+    <text x="38" y="339" class="col-txt">dataDevolucao</text><text x="348" y="339" class="col-type">TIMESTAMP NULL</text>
+    <line x1="12" y1="354" x2="348" y2="354" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="16" y="372" class="rel-lbl">Índices: idx_mov_usuario, idx_mov_pedido,</text>
+    <text x="16" y="388" class="rel-lbl">idx_mov_bi, idx_mov_kardex</text>
+  </g>
+
+  <!-- ================= LEGENDA ================= -->
+  <rect x="35" y="892" width="1250" height="48" class="legend-box"/>
+  <rect x="55" y="909" width="22" height="14" class="pk-badge"/><text x="66" y="919" class="pk-txt">PK</text>
+  <text x="84" y="920" class="legend-txt">Chave Primária</text>
+
+  <rect x="195" y="909" width="22" height="14" class="fk-badge"/><text x="206" y="919" class="fk-txt">FK</text>
+  <text x="224" y="920" class="legend-txt">Chave Estrangeira</text>
+
+  <rect x="350" y="909" width="22" height="14" class="uq-badge"/><text x="361" y="919" class="uq-txt">UQ</text>
+  <text x="379" y="920" class="legend-txt">Chave Única (UNIQUE)</text>
+
+  <line x1="535" y1="916" x2="585" y2="916" class="rel-line"/>
+  <text x="593" y="920" class="legend-txt">Relacionamento Obrigatório (ON DELETE CASCADE)</text>
+
+  <line x1="885" y1="916" x2="935" y2="916" class="rel-opt"/>
+  <text x="943" y="920" class="legend-txt">Relacionamento Opcional (ON DELETE SET NULL) • NN = NOT NULL</text>
+</svg>
