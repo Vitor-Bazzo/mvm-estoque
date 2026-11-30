@@ -410,12 +410,21 @@ class MvmCloudDB {
             [2, 4, null, 'SAIDA', 14, 'Venda Suco Laranja hoje', 0, null],
             [5, 5, null, 'SAIDA', 4, 'Venda Mouse Logitech hoje', 0, null],
             [11, 2, null, 'SAIDA', 1, 'Venda Smart TV Samsung hoje', 0, null],
-            [7, null, 3, 'ENTRADA', 30, 'Carga de reposição recebida', -5, null],
-            [6, 2, null, 'SAIDA', 1, 'Venda de teste com devolução', -3, -2]
+            [7, null, 3, 'ENTRADA', 30, 'Carga de reposição recebida', -5, null, null, null],
+            // Exemplos de Produtos Estornados
+            [6, 2, null, 'SAIDA', 1, 'Venda estornada — cliente solicitou troca de switch', -3, -2, null, 'EST-DEMO-0001'],
+            [5, 1, null, 'SAIDA', 1, 'Devolução por arrependimento dentro do prazo de 7 dias', -5, -4, null, 'EST-DEMO-0002'],
+            [8, 4, null, 'SAIDA', 2, 'Estorno de pedido — embalagem lacrada devolvida no balcão', -2, -1, null, 'EST-DEMO-0003'],
+            [11, 3, null, 'SAIDA', 1, 'Estorno comercial — cancelamento antes da expedição WMS', -1, 0, null, 'EST-DEMO-0004'],
+            // Exemplos de Ajustes de Inventário
+            [1, null, null, 'SAIDA', 3, 'Ajuste (Avaria / Quebra): Garrafas danificadas durante descarga no estoque', -4, null, 'Avaria / Quebra', 'INV-DEMO-0001'],
+            [2, null, null, 'SAIDA', 5, 'Ajuste (Vencimento / Perda): Unidades descartadas por prazo de validade próximo', -2, null, 'Vencimento / Perda', 'INV-DEMO-0002'],
+            [6, null, null, 'ENTRADA', 2, 'Ajuste (Sobra de Inventário): Unidades encontradas na prateleira B-02-02 durante auditoria', -1, null, 'Sobra de Inventário', 'INV-DEMO-0003'],
+            [9, null, null, 'SAIDA', 4, 'Ajuste (Contagem de Inventário): Divergência apurada no inventário rotativo semanal', 0, null, 'Contagem de Inventário', 'INV-DEMO-0004']
         ];
         $stM = $this->pdo->prepare("
-            INSERT INTO movimento (idUsuario, codigoPedido, idProduto, idCliente, idFornecedor, tipoMovimento, quantidade, observacao, precoUnitario, custoUnitario, valorTotal, dataMovimento, dataDevolucao)
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO movimento (idUsuario, codigoPedido, idProduto, idCliente, idFornecedor, tipoMovimento, quantidade, observacao, motivoAjuste, precoUnitario, custoUnitario, valorTotal, dataMovimento, dataDevolucao)
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
         foreach ($movs as $idx => $m) {
             $idProd = $m[0];
@@ -426,8 +435,9 @@ class MvmCloudDB {
             $valTot = round($qtd * $pVenda, 2);
             $dtMov = date('Y-m-d H:i:s', strtotime("{$m[6]} days"));
             $dtDev = $m[7] !== null ? date('Y-m-d H:i:s', strtotime("{$m[7]} days")) : null;
-            $codPed = 'PED-' . date('Ymd', strtotime($dtMov)) . '-' . sprintf('%04d', $idx + 1);
-            $stM->execute([$codPed, $idProd, $m[1], $m[2], $m[3], $qtd, $m[5], $pVenda, $pCusto, $valTot, $dtMov, $dtDev]);
+            $motivoAjuste = $m[8] ?? null;
+            $codPed = $m[9] ?? ('PED-' . date('Ymd', strtotime($dtMov)) . '-' . sprintf('%04d', $idx + 1));
+            $stM->execute([$codPed, $idProd, $m[1], $m[2], $m[3], $qtd, $m[5], $motivoAjuste, $pVenda, $pCusto, $valTot, $dtMov, $dtDev]);
         }
     }
 }

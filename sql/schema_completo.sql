@@ -196,9 +196,22 @@ INSERT INTO movimento (idProduto, idCliente, idFornecedor, tipoMovimento, quanti
 (5, 5, NULL, 'SAIDA', 4, 'Venda Mouse Logitech hoje', NOW(), NULL),
 (11, 2, NULL, 'SAIDA', 1, 'Venda Smart TV Samsung hoje', NOW(), NULL),
 
--- Entrada e Devolução para testes de regras de negócio
-(7, NULL, 3, 'ENTRADA', 30, 'Carga de reposição recebida', DATE_SUB(NOW(), INTERVAL 5 DAY), NULL),
-(6, 2, NULL, 'SAIDA', 1, 'Venda de teste com devolução', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY));
+-- Entrada, Estornos e Ajustes para testes de regras de negócio
+(7, NULL, 3, 'ENTRADA', 30, 'Carga de reposição recebida', DATE_SUB(NOW(), INTERVAL 5 DAY), NULL);
+
+-- Exemplos de Produtos Estornados (aba Estornados)
+INSERT INTO movimento (codigoPedido, idProduto, idCliente, idFornecedor, tipoMovimento, quantidade, observacao, dataMovimento, dataDevolucao) VALUES
+('EST-DEMO-0001', 6, 2, NULL, 'SAIDA', 1, 'Venda estornada — cliente solicitou troca de switch', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY)),
+('EST-DEMO-0002', 5, 1, NULL, 'SAIDA', 1, 'Devolução por arrependimento dentro do prazo de 7 dias', DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 4 DAY)),
+('EST-DEMO-0003', 8, 4, NULL, 'SAIDA', 2, 'Estorno de pedido — embalagem lacrada devolvida no balcão', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)),
+('EST-DEMO-0004', 11, 3, NULL, 'SAIDA', 1, 'Estorno comercial — cancelamento antes da expedição WMS', DATE_SUB(NOW(), INTERVAL 1 DAY), NOW());
+
+-- Exemplos de Ajustes de Inventário (aba Ajustes)
+INSERT INTO movimento (codigoPedido, idProduto, idCliente, idFornecedor, tipoMovimento, quantidade, observacao, motivoAjuste, dataMovimento, dataDevolucao) VALUES
+('INV-DEMO-0001', 1, NULL, NULL, 'SAIDA', 3, 'Ajuste (Avaria / Quebra): Garrafas danificadas durante descarga no estoque', 'Avaria / Quebra', DATE_SUB(NOW(), INTERVAL 4 DAY), NULL),
+('INV-DEMO-0002', 2, NULL, NULL, 'SAIDA', 5, 'Ajuste (Vencimento / Perda): Unidades descartadas por prazo de validade próximo', 'Vencimento / Perda', DATE_SUB(NOW(), INTERVAL 2 DAY), NULL),
+('INV-DEMO-0003', 6, NULL, NULL, 'ENTRADA', 2, 'Ajuste (Sobra de Inventário): Unidades encontradas na prateleira B-02-02 durante auditoria', 'Sobra de Inventário', DATE_SUB(NOW(), INTERVAL 1 DAY), NULL),
+('INV-DEMO-0004', 9, NULL, NULL, 'SAIDA', 4, 'Ajuste (Contagem de Inventário): Divergência apurada no inventário rotativo semanal', 'Contagem de Inventário', NOW(), NULL);
 
 -- Calcula automaticamente precoUnitario, custoUnitario e valorTotal das movimentações iniciais
 UPDATE movimento m
