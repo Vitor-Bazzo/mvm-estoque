@@ -129,9 +129,33 @@ module.exports = async (req, res) => {
   const query = Object.fromEntries(urlObj.searchParams.entries());
   const body = req.method === 'POST' ? await readRequestBody(req) : {};
 
+  // Cabeçalhos globais de segurança HTTP
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https:; frame-ancestors 'none';"
+  );
+
   const session = loadSession(req);
-  const db = await loadDb(session);
   const basename = pathname.split('/').filter(Boolean).pop() || 'index.php';
+  const isHttps = String(req.headers['x-forwarded-proto'] || 'https').toLowerCase() === 'https';
+
+  // Validação centralizada de CSRF para requisições POST autenticadas (exceto API REST com X-API-KEY)
+  if (req.method === 'POST' && basename !== 'estoque.php' && session.usuarioLogado) {
+    const tokenRecebido = String(body.csrf_token || req.headers['x-csrf-token'] || '');
+    const { safeEqualHex } = require('../lib/mvm_db');
+    if (!tokenRecebido || !safeEqualHex(tokenRecebido, session.csrf_token)) {
+      res.statusCode = 403;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Acesso Negado (CSRF)</title></head><body style="font-family:sans-serif;padding:40px;text-align:center;"><h2>403 — Token de segurança (CSRF) inválido ou expirado.</h2><p>Recarregue a página anterior e tente novamente.</p><a href="/index.php">Voltar ao sistema</a></body></html>');
+    }
+  }
+
+  const db = await loadDb(session);
 
   let result;
 
@@ -182,7 +206,7 @@ module.exports = async (req, res) => {
     result = await handleDashboard(req, query, db, session);
   }
 
-  res.setHeader('Set-Cookie', serializeSessionCookie(session));
+  res.setHeader('Set-Cookie', serializeSessionCookie(session, isHttps));
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 
   if (result.redirect) {

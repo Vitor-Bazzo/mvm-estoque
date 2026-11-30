@@ -19,8 +19,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         if (!$aceitouTermos) {
             $mensagemerro = "Você precisa ler e aceitar os Termos e Condições de Uso para criar sua conta.";
-        } elseif (strlen($senha) < 6) {
-            $mensagemerro = "A senha deve conter no mínimo 6 caracteres.";
+        } elseif (strlen($senha) < 8 || !preg_match('/[a-zA-Z]/', $senha) || !preg_match('/[0-9]/', $senha)) {
+            $mensagemerro = "A senha deve conter no mínimo 8 caracteres, incluindo letras e números.";
         } elseif (!empty($usuario) && !empty($email) && !empty($senha)) {
             $conexao = conectar(); 
             if (is_string($conexao)) {
