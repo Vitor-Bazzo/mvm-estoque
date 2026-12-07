@@ -167,7 +167,7 @@ $dadosBI = obterDadosDashboardBI();
                         </div>
 
                         <div class="pbi-stock-alert-actions">
-                            <a href="<?= url('modulos/movimentos/movimento.php') ?>" class="pbi-btn pbi-btn-primary" style="background: #d97706;" title="Priorizar saída comercial destes itens">
+                            <a href="<?= url('modulos/relatorios/ciclo_vida.php') ?>?fase=FEFO#secao-tabela-plm" class="pbi-btn pbi-btn-primary" style="background: #d97706;" title="Ir para Ciclo de Vida (FEFO) e aplicar desconto promocional nestes itens">
                                 <span>🚀</span> Priorizar Saída
                             </a>
                         </div>
@@ -181,7 +181,7 @@ $dadosBI = obterDadosDashboardBI();
                                 $corStatus = $isVencido ? '#ef4444' : ($isUrgente ? '#f97316' : '#eab308');
                                 $bgStatus = $isVencido ? 'rgba(239, 68, 68, 0.12)' : ($isUrgente ? 'rgba(249, 115, 22, 0.12)' : 'rgba(234, 179, 8, 0.12)');
                             ?>
-                            <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                            <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
                                 <div>
                                     <strong style="color: var(--text-main); font-size: 13.5px; display: block; margin-bottom: 2px;">
                                         <?= htmlspecialchars($itemV['nomeProduto']) ?>
@@ -193,7 +193,7 @@ $dadosBI = obterDadosDashboardBI();
                                         Vence em: <strong><?= $itemV['dataValidade'] ?></strong>
                                     </span>
                                 </div>
-                                <div style="text-align: right;">
+                                <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
                                     <span style="display: inline-block; padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; background: <?= $bgStatus ?>; color: <?= $corStatus ?>; border: 1px solid <?= $corStatus ?>33;">
                                         <?php if ($isVencido): ?>
                                             🚨 VENCIDO
@@ -203,6 +203,7 @@ $dadosBI = obterDadosDashboardBI();
                                             ⏳ <?= $itemV['diasParaVencer'] ?> <?= $itemV['diasParaVencer'] === 1 ? 'dia' : 'dias' ?>
                                         <?php endif; ?>
                                     </span>
+                                    <a href="<?= url('modulos/relatorios/ciclo_vida.php') ?>?fase=FEFO&amp;idProduto=<?= (int)$itemV['idProduto'] ?>#secao-tabela-plm" style="font-size: 11px; font-weight: 700; color: #d97706; text-decoration: none;" title="Abrir Ciclo de Vida e definir desconto para este produto">🏷️ Aplicar desconto →</a>
                                 </div>
                             </div>
                         <?php endforeach; ?>
