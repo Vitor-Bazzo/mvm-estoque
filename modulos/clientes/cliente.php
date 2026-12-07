@@ -130,12 +130,6 @@ require_once __DIR__ . "/../../templates/header.php";
             <button type="button" class="btn-primary" data-open-modal="modal-novo-cliente">
                 <span>➕</span> Novo Cliente
             </button>
-            <button type="button" id="btnExportarExcel" class="btn-secondary">
-                <span>📊</span> Excel
-            </button>
-            <button type="button" id="btnExportarPDF" class="btn-secondary">
-                <span>📄</span> PDF
-            </button>
         </div>
     </div>
 
@@ -359,15 +353,5 @@ require_once __DIR__ . "/../../templates/header.php";
         }
     });
 </script>
-
-<!-- Scripts de Exportação Client-side -->
-<script>
-    const clientesData = <?= json_encode($clientes, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="<?= url('javaScript/exportarexcel.js') ?>"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="<?= url('javaScript/exportarPDF.js') ?>"></script>
 
 <?php require_once __DIR__ . "/../../templates/footer.php"; ?>

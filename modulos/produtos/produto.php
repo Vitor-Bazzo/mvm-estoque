@@ -161,12 +161,6 @@ require_once __DIR__ . "/../../templates/header.php";
             <button type="button" class="btn-secondary" onclick="abrirModalNotificarGestor('<?= url('modulos/produtos/produto.php') ?>')" title="Escolher destinatário e enviar relatório gerencial de alertas por e-mail">
                 <span>📧</span> Alertas por E-mail
             </button>
-            <button type="button" id="btnExportarExcel" class="btn-secondary" title="Exportar tabela atual para planilha Excel">
-                <span>📊</span> Excel
-            </button>
-            <button type="button" id="btnExportarPDF" class="btn-secondary" title="Exportar relatório em PDF">
-                <span>📄</span> PDF
-            </button>
         </div>
     </div>
 
@@ -473,16 +467,6 @@ require_once __DIR__ . "/../../templates/header.php";
         }
     });
 </script>
-
-<!-- Scripts de Exportação Client-side -->
-<script>
-    const produtosData = <?= json_encode($produtos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="<?= url('javaScript/exportarexcel.js') ?>"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="<?= url('javaScript/exportarPDF.js') ?>"></script>
 
 <!-- Script de Integração com a API de Códigos de Barras EAN -->
 <script>
