@@ -1,9 +1,9 @@
-const CACHE_NAME = 'mvm-estoque-v5';
+const CACHE_NAME = 'mvm-estoque-v7';
 const STATIC_ASSETS = [
-  '/css/style.css?v=5',
-  '/css/powerbi.css?v=5',
+  '/css/style.css?v=6',
+  '/css/powerbi.css?v=6',
   '/img/mascote_mvm.svg?v=5',
-  '/javaScript/theme.js?v=5'
+  '/javaScript/theme.js?v=7'
 ];
 
 self.addEventListener('install', (event) => {

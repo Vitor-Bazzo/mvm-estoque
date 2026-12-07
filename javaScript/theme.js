@@ -4,33 +4,75 @@
  */
 
 (function () {
-    // Inicialização imediata do tema para evitar Flash of Unstyled Theme (FOUT)
-    const temaSalvo = localStorage.getItem('mvm_theme') || 'light';
-    document.documentElement.setAttribute('data-theme', temaSalvo);
-
-    // Carregamento de estado da barra lateral (recolhida ou expandida)
-    const sidebarState = localStorage.getItem('mvm_sidebar_collapsed');
-    if (sidebarState === 'true') {
-        document.documentElement.classList.add('sidebar-collapsed');
+    // Preferências de tema e animações vêm diretamente do servidor (banco/sessão) nos atributos do <html>
+    const htmlEl = document.documentElement;
+    if (!htmlEl.getAttribute('data-theme')) {
+        htmlEl.setAttribute('data-theme', 'light');
+    }
+    if (!htmlEl.getAttribute('data-animations')) {
+        htmlEl.setAttribute('data-animations', 'enabled');
     }
 
-    // Carregamento de preferência de animações visuais (padrão: ativadas)
-    const animState = localStorage.getItem('mvm_animacoes_ativas');
-    const isAnimActive = animState !== 'false';
-    document.documentElement.setAttribute('data-animations', isAnimActive ? 'enabled' : 'disabled');
+    // Remove chaves legadas de tema/animações do localStorage caso existam de versões anteriores
+    try {
+        localStorage.removeItem('mvm_theme');
+        localStorage.removeItem('mvm_animacoes_ativas');
+    } catch (e) {
+        // Ignora caso storage esteja bloqueado
+    }
+
+    // Carregamento de estado da barra lateral (recolhida ou expandida)
+    try {
+        const sidebarState = localStorage.getItem('mvm_sidebar_collapsed');
+        if (sidebarState === 'true') {
+            htmlEl.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {
+        // Ignora caso storage esteja bloqueado
+    }
 })();
 
-// Helper global para verificar se animações estão habilitadas
-window.animacoesHabilitadas = function () {
-    return localStorage.getItem('mvm_animacoes_ativas') !== 'false';
+// Envia preferências de tema e animações para o backend (banco de dados + sessão do servidor)
+window.salvarPreferenciasServidor = function (payload) {
+    try {
+        const metaUrl = document.querySelector('meta[name="mvm-prefs-url"]');
+        const endpoint = (metaUrl && metaUrl.getAttribute('content')) || '/api/preferencias.php';
+        const metaCsrf = document.querySelector('meta[name="csrf-token"]');
+        const csrfToken = (metaCsrf && metaCsrf.getAttribute('content')) || '';
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrfToken) {
+            headers['X-CSRF-Token'] = csrfToken;
+        }
+
+        const corpo = Object.assign({}, payload);
+        if (csrfToken) {
+            corpo.csrf_token = csrfToken;
+        }
+
+        return fetch(endpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: true,
+            headers: headers,
+            body: JSON.stringify(corpo)
+        }).catch(() => {});
+    } catch (e) {
+        return Promise.resolve();
+    }
 };
 
-// Helper global para alternar o estado de animações
+// Helper global para verificar se animações estão habilitadas (lê do DOM renderizado pelo servidor)
+window.animacoesHabilitadas = function () {
+    return document.documentElement.getAttribute('data-animations') !== 'disabled';
+};
+
+// Helper global para alternar o estado de animações e persistir no servidor/banco
 window.alternarAnimacoes = function () {
     const atual = window.animacoesHabilitadas();
     const novoEstado = !atual;
-    localStorage.setItem('mvm_animacoes_ativas', novoEstado ? 'true' : 'false');
     document.documentElement.setAttribute('data-animations', novoEstado ? 'enabled' : 'disabled');
+    window.salvarPreferenciasServidor({ animacoes: novoEstado });
     
     // Atualiza todos os botões/switches na tela
     if (typeof window.atualizarBotoesAnimacoes === 'function') {
@@ -119,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const novoTema = temaAtual === 'dark' ? 'light' : 'dark';
 
             htmlEl.setAttribute('data-theme', novoTema);
-            localStorage.setItem('mvm_theme', novoTema);
+            window.salvarPreferenciasServidor({ tema: novoTema });
             atualizarBotoesTema(novoTema);
 
             // Dispara evento customizado para gráficos ou componentes ouvintes

@@ -18,7 +18,9 @@
         "dataAceiteTermos" TEXT DEFAULT CURRENT_TIMESTAMP,
         "apiToken" TEXT DEFAULT NULL,
         "tokenRecuperacao" TEXT DEFAULT NULL,
-        "expiraRecuperacao" BIGINT DEFAULT NULL
+        "expiraRecuperacao" BIGINT DEFAULT NULL,
+        "temaPreferido" TEXT NOT NULL DEFAULT 'light',
+        "animacoesAtivas" BOOLEAN NOT NULL DEFAULT TRUE
     );
 
     CREATE TABLE IF NOT EXISTS cliente (

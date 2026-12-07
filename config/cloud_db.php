@@ -72,6 +72,14 @@ class MvmCloudDB {
                 );
                 CREATE INDEX IF NOT EXISTS idx_curva_usuario_classe ON curva_abc (idUsuario, classeABC, posicaoRanking);
             ");
+            $cols = $this->pdo->query("PRAGMA table_info(usuario)")->fetchAll(\PDO::FETCH_ASSOC);
+            $nomes = array_map(fn($c) => strtolower((string)($c['name'] ?? '')), $cols);
+            if (!in_array('temapreferido', $nomes, true)) {
+                $this->pdo->exec("ALTER TABLE usuario ADD COLUMN temaPreferido TEXT NOT NULL DEFAULT 'light'");
+            }
+            if (!in_array('animacoesativas', $nomes, true)) {
+                $this->pdo->exec("ALTER TABLE usuario ADD COLUMN animacoesAtivas INTEGER NOT NULL DEFAULT 1");
+            }
         } catch (\Throwable $e) {
             // Ignora caso o banco ainda esteja inicializando
         }
@@ -300,7 +308,9 @@ class MvmCloudDB {
                 dataAceiteTermos TEXT DEFAULT CURRENT_TIMESTAMP,
                 apiToken TEXT DEFAULT NULL,
                 tokenRecuperacao TEXT DEFAULT NULL,
-                expiraRecuperacao TEXT DEFAULT NULL
+                expiraRecuperacao TEXT DEFAULT NULL,
+                temaPreferido TEXT NOT NULL DEFAULT 'light',
+                animacoesAtivas INTEGER NOT NULL DEFAULT 1
             );
 
             CREATE TABLE IF NOT EXISTS cliente (

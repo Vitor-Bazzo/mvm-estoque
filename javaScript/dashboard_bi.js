@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Helper para detectar tema atual e extrair tokens de cor dinâmicos
     const obterTemaAtual = () => {
-        return document.documentElement.getAttribute('data-theme') || localStorage.getItem('mvm_theme') || 'light';
+        return document.documentElement.getAttribute('data-theme') || 'light';
     };
 
     const getThemeTokens = (tema) => {

@@ -13,7 +13,8 @@ const {
   handleEsqueciSenha,
   handleRedefinirSenha,
   handlePlanos,
-  handlePerfil
+  handlePerfil,
+  handlePreferencias
 } = require('../lib/mvm_pages_auth');
 const {
   handleDashboard,
@@ -171,8 +172,14 @@ module.exports = async (req, res) => {
   } else if (basename === 'redefinir_senha.php' || basename === 'redefinir_senha') {
     result = await handleRedefinirSenha(req, body, query, db, session);
   } else if (basename === 'logout.php' || basename === 'logout') {
+    const temaSalvo = session.temaPreferido;
+    const animSalvas = session.animacoesAtivas;
     Object.keys(session).forEach(k => delete session[k]);
+    if (temaSalvo) session.temaPreferido = temaSalvo;
+    if (animSalvas !== undefined) session.animacoesAtivas = animSalvas;
     result = { redirect: '/modulos/auth/login.php' };
+  } else if (basename === 'preferencias.php' || pathname === '/api/preferencias') {
+    result = await handlePreferencias(req, body, db, session);
   } else if (basename === 'planos.php' || basename === 'planos') {
     result = await handlePlanos(req, body, db, session);
   } else if (basename === 'perfil.php' || basename === 'perfil') {

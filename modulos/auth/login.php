@@ -58,6 +58,11 @@ if ($tempoBloqueio > time()) {
                             $_SESSION['idUsuario'] = $entrar['idUsuario'];
                             $_SESSION['planoUsuario'] = $entrar['planoAssinatura'] ?? 'PREMIUM';
                             $_SESSION['roleUsuario'] = (strtolower($entrar['nomeUsuario']) === 'admin' || (isset($entrar['emailUsuario']) && stripos($entrar['emailUsuario'], 'admin') !== false)) ? 'Administrador' : 'Operador';
+                            $temaDb = (($entrar['temaPreferido'] ?? '') === 'dark') ? 'dark' : 'light';
+                            $animDb = isset($entrar['animacoesAtivas']) ? ((int)$entrar['animacoesAtivas'] !== 0) : true;
+                            $_SESSION['temaPreferido'] = $temaDb;
+                            $_SESSION['animacoesAtivas'] = $animDb;
+                            definirCookiesPreferenciasInterface($temaDb, $animDb);
                             
                             header('Location: ' . url('index.php'));
                             exit;

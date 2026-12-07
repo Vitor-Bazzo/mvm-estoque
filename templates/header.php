@@ -5,12 +5,18 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config/conexao.php';
 $paginaTitulo = $titulo_pagina ?? $titulopagina ?? 'MVM - Gestão de Estoque';
 $paginaAtual = basename($_SERVER['PHP_SELF']);
+$prefsInterface = obterPreferenciasInterfaceUsuario();
+$temaHtml = $prefsInterface['tema'] === 'dark' ? 'dark' : 'light';
+$animHtml = $prefsInterface['animacoes'] ? 'enabled' : 'disabled';
+$csrfMeta = gerarTokenCSRF();
 ?>
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="<?= htmlspecialchars($temaHtml) ?>" data-animations="<?= htmlspecialchars($animHtml) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrfMeta) ?>">
+    <meta name="mvm-prefs-url" content="<?= htmlspecialchars(url('api/preferencias.php')) ?>">
     <title><?= htmlspecialchars($paginaTitulo) ?></title>
     
     <!-- Favicon Oficial com Mascote MVM -->
@@ -24,8 +30,8 @@ $paginaAtual = basename($_SERVER['PHP_SELF']);
     <meta name="apple-mobile-web-app-title" content="MVM Estoque">
     <link rel="apple-touch-icon" href="<?= url('img/mascote_mvm.svg') ?>">
 
-    <!-- Script de Inicialização Instantânea do Tema -->
-    <script src="<?= url('javaScript/theme.js') ?>"></script>
+    <!-- Script de Inicialização Instantânea do Tema e Preferências -->
+    <script src="<?= url('javaScript/theme.js?v=7') ?>"></script>
 
     <!-- Folhas de Estilo -->
     <link rel="stylesheet" href="<?= url('css/style.css') ?>">

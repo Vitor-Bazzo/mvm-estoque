@@ -288,6 +288,12 @@ function verificarEAtualizarColunas($conexao) {
             if (!isset($colsU['dataaceitetermos'])) {
                 @mysqli_query($conexao, "ALTER TABLE usuario ADD COLUMN dataAceiteTermos DATETIME NULL DEFAULT CURRENT_TIMESTAMP");
             }
+            if (!isset($colsU['temapreferido'])) {
+                @mysqli_query($conexao, "ALTER TABLE usuario ADD COLUMN temaPreferido VARCHAR(10) NOT NULL DEFAULT 'light'");
+            }
+            if (!isset($colsU['animacoesativas'])) {
+                @mysqli_query($conexao, "ALTER TABLE usuario ADD COLUMN animacoesAtivas TINYINT(1) NOT NULL DEFAULT 1");
+            }
             @mysqli_query($conexao, "UPDATE usuario SET apiToken = 'mvm_live_token_77a89b42' WHERE idUsuario = 1 AND (apiToken IS NULL OR apiToken = '')");
             @mysqli_query($conexao, "UPDATE usuario SET apiToken = CONCAT('mvm_live_', SUBSTRING(MD5(CONCAT(idUsuario, nomeUsuario, 'mvm_salt')), 1, 16)) WHERE apiToken IS NULL OR apiToken = ''");
         }
@@ -522,6 +528,82 @@ function url($caminho = '') {
         return $base ?: '/';
     }
     return ($base ? $base . '/' : '/') . $caminho;
+}
+
+/**
+ * Grava cookies HTTP de preferências de interface (tema escuro e animações)
+ * sem depender de localStorage no navegador.
+ */
+function definirCookiesPreferenciasInterface($tema, $animacoes) {
+    if (headers_sent()) {
+        return;
+    }
+    $temaNorm = ($tema === 'dark') ? 'dark' : 'light';
+    $animNorm = $animacoes ? '1' : '0';
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $opts = [
+        'expires'  => time() + (86400 * 365),
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ];
+    @setcookie('mvm_pref_tema', $temaNorm, $opts);
+    @setcookie('mvm_pref_animacoes', $animNorm, $opts);
+}
+
+/**
+ * Obtém as preferências de tema e animações a partir da sessão, banco de dados (tabela usuario)
+ * ou cookies HTTP do servidor (sem usar localStorage).
+ */
+function obterPreferenciasInterfaceUsuario() {
+    if (session_status() === PHP_SESSION_NONE) {
+        iniciarSessaoSegura();
+    }
+
+    $tema = $_SESSION['temaPreferido'] ?? ($_COOKIE['mvm_pref_tema'] ?? null);
+    $animacoes = isset($_SESSION['animacoesAtivas'])
+        ? (bool)$_SESSION['animacoesAtivas']
+        : (isset($_COOKIE['mvm_pref_animacoes']) ? ($_COOKIE['mvm_pref_animacoes'] !== '0') : null);
+
+    // Se o usuário está logado e as preferências ainda não foram carregadas na sessão, busca no banco
+    if (!empty($_SESSION['idUsuario']) && ($tema === null || $animacoes === null)) {
+        try {
+            $con = conectar();
+            if (!is_string($con) && $con) {
+                $idU = (int)$_SESSION['idUsuario'];
+                if ($st = mvm_db_prepare($con, "SELECT temaPreferido, animacoesAtivas FROM usuario WHERE idUsuario = ? LIMIT 1")) {
+                    mvm_db_stmt_bind_param($st, "i", $idU);
+                    mvm_db_stmt_execute($st);
+                    $res = mvm_db_stmt_get_result($st);
+                    if ($res && ($row = mvm_db_fetch_assoc($res))) {
+                        if (!empty($row['temaPreferido'])) {
+                            $tema = ($row['temaPreferido'] === 'dark') ? 'dark' : 'light';
+                        }
+                        if (isset($row['animacoesAtivas'])) {
+                            $animacoes = ((int)$row['animacoesAtivas'] !== 0);
+                        }
+                    }
+                    mvm_db_stmt_close($st);
+                }
+                mvm_db_close($con);
+            }
+        } catch (Throwable $e) {
+            // Mantém valores padrão em caso de erro de leitura
+        }
+    }
+
+    $temaFinal = ($tema === 'dark') ? 'dark' : 'light';
+    $animFinal = ($animacoes === null) ? true : (bool)$animacoes;
+
+    $_SESSION['temaPreferido'] = $temaFinal;
+    $_SESSION['animacoesAtivas'] = $animFinal;
+
+    return [
+        'tema' => $temaFinal,
+        'animacoes' => $animFinal
+    ];
 }
 
 // Inicializa a sessão segura e os headers globais

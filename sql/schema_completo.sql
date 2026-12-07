@@ -28,7 +28,9 @@ CREATE TABLE usuario (
     dataAceiteTermos DATETIME DEFAULT CURRENT_TIMESTAMP,
     apiToken VARCHAR(80) DEFAULT NULL UNIQUE,
     tokenRecuperacao VARCHAR(100) DEFAULT NULL,
-    expiraRecuperacao DATETIME DEFAULT NULL
+    expiraRecuperacao DATETIME DEFAULT NULL,
+    temaPreferido VARCHAR(10) NOT NULL DEFAULT 'light',
+    animacoesAtivas TINYINT(1) NOT NULL DEFAULT 1
 );
 
 -- Insere o usuário inicial admin (senha: 123)
