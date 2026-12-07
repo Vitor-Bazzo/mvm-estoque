@@ -9,6 +9,39 @@ if (!ini_get('date.timezone')) {
 }
 
 /**
+ * Carrega credenciais SMTP a partir de variáveis de ambiente ou config/email_credenciais.php.
+ *
+ * @return true|string true se configurado, ou mensagem de erro
+ */
+function mvmCarregarCredenciaisSmtp() {
+    if (!defined('MVM_SMTP_HOST')) {
+        $arquivo = __DIR__ . '/email_credenciais.php';
+        if (file_exists($arquivo)) {
+            require_once $arquivo;
+        }
+    }
+    if (!defined('MVM_SMTP_HOST')) {
+        $host = trim((string)(getenv('SMTP_HOST') ?: getenv('MVM_SMTP_HOST') ?: 'smtp.gmail.com'));
+        $porta = (int)(getenv('SMTP_PORT') ?: getenv('MVM_SMTP_PORTA') ?: 465);
+        $seg = trim((string)(getenv('SMTP_SECURE') ?: getenv('MVM_SMTP_SEGURANCA') ?: ($porta === 465 ? 'ssl' : 'tls')));
+        $user = trim((string)(getenv('SMTP_USER') ?: getenv('MVM_SMTP_USUARIO') ?: ''));
+        $pass = trim((string)(getenv('SMTP_PASS') ?: getenv('MVM_SMTP_SENHA') ?: ''));
+        if ($user === '' || $pass === '') {
+            return "Credenciais SMTP não configuradas. Defina SMTP_USER/SMTP_PASS ou configure config/email_credenciais.php.";
+        }
+        define('MVM_SMTP_HOST', $host);
+        define('MVM_SMTP_PORTA', $porta);
+        define('MVM_SMTP_SEGURANCA', $seg);
+        define('MVM_SMTP_USUARIO', $user);
+        define('MVM_SMTP_SENHA', $pass);
+    }
+    if (!defined('MVM_SMTP_USUARIO') || MVM_SMTP_USUARIO === '' || MVM_SMTP_USUARIO === 'seu_email@gmail.com') {
+        return "Configure o email e a senha em config/email_credenciais.php ou nas variáveis SMTP_USER/SMTP_PASS.";
+    }
+    return true;
+}
+
+/**
  * Envia ao cliente o email de confirmação de compra da MVM.
  *
  * @param string      $emailCliente       Email do cliente destinatário
@@ -33,17 +66,10 @@ function enviarEmailCompra(
     $dataHora = null,
     $itensDetalhados = []
 ) {
-    // 1. Carrega as credenciais SMTP de arquivo seguro
-    if (!defined('MVM_SMTP_HOST')) {
-        $arquivo = __DIR__ . '/email_credenciais.php';
-        if (!file_exists($arquivo)) {
-            return "Arquivo config/email_credenciais.php não encontrado.";
-        }
-        require_once $arquivo;
-    }
-
-    if (defined('MVM_SMTP_USUARIO') && MVM_SMTP_USUARIO === 'seu_email@gmail.com') {
-        return "Configure o email e a senha em config/email_credenciais.php.";
+    // 1. Carrega as credenciais SMTP de arquivo seguro ou variáveis de ambiente
+    $credOk = mvmCarregarCredenciaisSmtp();
+    if ($credOk !== true) {
+        return $credOk;
     }
 
     if (!filter_var($emailCliente, FILTER_VALIDATE_EMAIL)) {
@@ -273,16 +299,9 @@ function enviarEmailCompra(
  * @return true|string         true em caso de sucesso ou mensagem de erro
  */
 function enviarEmailRecuperacaoSenha($emailDestino, $nomeUsuario, $codigo, $linkDireto) {
-    if (!defined('MVM_SMTP_HOST')) {
-        $arquivo = __DIR__ . '/email_credenciais.php';
-        if (!file_exists($arquivo)) {
-            return "Arquivo config/email_credenciais.php não encontrado.";
-        }
-        require_once $arquivo;
-    }
-
-    if (defined('MVM_SMTP_USUARIO') && MVM_SMTP_USUARIO === 'seu_email@gmail.com') {
-        return "Configure o email e a senha em config/email_credenciais.php.";
+    $credOk = mvmCarregarCredenciaisSmtp();
+    if ($credOk !== true) {
+        return $credOk;
     }
 
     if (!filter_var($emailDestino, FILTER_VALIDATE_EMAIL)) {

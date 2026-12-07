@@ -200,7 +200,7 @@ module.exports = async (req, res) => {
   } else if (basename === 'sugestoes_produtos.php') {
     result = await handleSugestoesProdutos(query, db, session);
   } else if (basename === 'disparar_alerta.php') {
-    result = handleDispararAlerta(body, db, session);
+    result = await handleDispararAlerta(body, db, session);
   } else if (basename === 'estoque.php') {
     result = await handleApiRest(req, body, query, db, session);
   } else if (pathname.startsWith('/exportacao/')) {

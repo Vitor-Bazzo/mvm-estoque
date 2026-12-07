@@ -8,6 +8,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/conexao.php';
+require_once __DIR__ . '/email.php';
 
 if (!ini_get('date.timezone')) {
     date_default_timezone_set('America/Sao_Paulo');
@@ -25,41 +26,49 @@ function obterRelatorioAlertas($conexao, $idUsuario) {
     $alertasValidade = [];
 
     // 1. Produtos com estoque crítico (abaixo ou igual ao estoque mínimo)
-    $stmtEstoque = mysqli_prepare($conexao, "
+    $stmtEstoque = mvm_db_prepare($conexao, "
         SELECT idProduto, nomeProduto, categoria, preco, quantidade, estoqueMinimo, localizacao, nomeFornecedor
         FROM produto
         WHERE idUsuario = ? AND quantidade <= estoqueMinimo
         ORDER BY (quantidade - estoqueMinimo) ASC, quantidade ASC
     ");
     if ($stmtEstoque) {
-        mysqli_stmt_bind_param($stmtEstoque, "i", $idUsuario);
-        mysqli_stmt_execute($stmtEstoque);
-        $res = mysqli_stmt_get_result($stmtEstoque);
+        mvm_db_stmt_bind_param($stmtEstoque, "i", $idUsuario);
+        mvm_db_stmt_execute($stmtEstoque);
+        $res = mvm_db_stmt_get_result($stmtEstoque);
         if ($res) {
-            $alertasEstoque = mysqli_fetch_all($res, MYSQLI_ASSOC);
+            while ($row = mysqli_fetch_assoc($res)) {
+                $alertasEstoque[] = $row;
+            }
         }
-        mysqli_stmt_close($stmtEstoque);
+        if ($stmtEstoque instanceof \mysqli_stmt) mysqli_stmt_close($stmtEstoque);
     }
 
-    // 2. Produtos vencidos ou que vencem nos próximos 30 dias
-    $stmtValidade = mysqli_prepare($conexao, "
-        SELECT idProduto, nomeProduto, categoria, lote, dataValidade, quantidade, localizacao,
-               DATEDIFF(dataValidade, CURDATE()) AS diasRestantes
+    // 2. Produtos vencidos ou que vencem nos próximos 60 dias (mesma regra FEFO do Dashboard)
+    $limiteVal = date('Y-m-d', strtotime('+60 days'));
+    $hojeTs = strtotime(date('Y-m-d'));
+    $stmtValidade = mvm_db_prepare($conexao, "
+        SELECT idProduto, nomeProduto, categoria, lote, dataValidade, quantidade, localizacao
         FROM produto
         WHERE idUsuario = ? 
+          AND quantidade > 0
           AND dataValidade IS NOT NULL 
+          AND dataValidade != ''
           AND dataValidade != '0000-00-00'
-          AND dataValidade <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)
+          AND dataValidade <= ?
         ORDER BY dataValidade ASC
     ");
     if ($stmtValidade) {
-        mysqli_stmt_bind_param($stmtValidade, "i", $idUsuario);
-        mysqli_stmt_execute($stmtValidade);
-        $res = mysqli_stmt_get_result($stmtValidade);
+        mvm_db_stmt_bind_param($stmtValidade, "is", $idUsuario, $limiteVal);
+        mvm_db_stmt_execute($stmtValidade);
+        $res = mvm_db_stmt_get_result($stmtValidade);
         if ($res) {
-            $alertasValidade = mysqli_fetch_all($res, MYSQLI_ASSOC);
+            while ($row = mysqli_fetch_assoc($res)) {
+                $row['diasRestantes'] = (int)round((strtotime($row['dataValidade']) - $hojeTs) / 86400);
+                $alertasValidade[] = $row;
+            }
         }
-        mysqli_stmt_close($stmtValidade);
+        if ($stmtValidade instanceof \mysqli_stmt) mysqli_stmt_close($stmtValidade);
     }
 
     return [
@@ -86,21 +95,21 @@ function enviarRelatorioAlertasEstoque($idUsuario = 1, $emailDestinatario = null
     // Identifica e-mail e nome do gestor
     $nomeGestor = "Gestor MVM";
     if (empty($emailDestinatario)) {
-        $stmtUser = mysqli_prepare($conexao, "SELECT nomeUsuario, emailUsuario FROM usuario WHERE idUsuario = ? LIMIT 1");
+        $stmtUser = mvm_db_prepare($conexao, "SELECT nomeUsuario, emailUsuario FROM usuario WHERE idUsuario = ? LIMIT 1");
         if ($stmtUser) {
-            mysqli_stmt_bind_param($stmtUser, "i", $idUsuario);
-            mysqli_stmt_execute($stmtUser);
-            $resUser = mysqli_stmt_get_result($stmtUser);
-            if ($row = mysqli_fetch_assoc($resUser)) {
+            mvm_db_stmt_bind_param($stmtUser, "i", $idUsuario);
+            mvm_db_stmt_execute($stmtUser);
+            $resUser = mvm_db_stmt_get_result($stmtUser);
+            if ($resUser && ($row = mysqli_fetch_assoc($resUser))) {
                 $emailDestinatario = $row['emailUsuario'];
                 $nomeGestor = $row['nomeUsuario'];
             }
-            mysqli_stmt_close($stmtUser);
+            if ($stmtUser instanceof \mysqli_stmt) mysqli_stmt_close($stmtUser);
         }
     }
 
     if (empty($emailDestinatario) || !filter_var($emailDestinatario, FILTER_VALIDATE_EMAIL)) {
-        mysqli_close($conexao);
+        if ($conexao instanceof \mysqli) mysqli_close($conexao);
         return ['sucesso' => false, 'mensagem' => "Nenhum e-mail de gestor válido configurado."];
     }
 
@@ -110,7 +119,7 @@ function enviarRelatorioAlertasEstoque($idUsuario = 1, $emailDestinatario = null
     $validade = $dados['validade'];
     $totalAlertas = $dados['totalAlertas'];
 
-    mysqli_close($conexao);
+    if ($conexao instanceof \mysqli) mysqli_close($conexao);
 
     // Se não há alertas e não foi forçado, não precisa disparar
     if ($totalAlertas === 0 && !$forcarEnvio) {
@@ -122,14 +131,10 @@ function enviarRelatorioAlertasEstoque($idUsuario = 1, $emailDestinatario = null
         ];
     }
 
-    // Carrega credenciais SMTP
-    if (!defined('MVM_SMTP_HOST')) {
-        $arquivoCred = __DIR__ . '/email_credenciais.php';
-        if (file_exists($arquivoCred)) {
-            require_once $arquivoCred;
-        } else {
-            return ['sucesso' => false, 'mensagem' => 'Arquivo config/email_credenciais.php não encontrado.'];
-        }
+    // Carrega credenciais SMTP (config/email_credenciais.php ou variáveis de ambiente)
+    $credOk = mvmCarregarCredenciaisSmtp();
+    if ($credOk !== true) {
+        return ['sucesso' => false, 'mensagem' => $credOk];
     }
 
     $dataHora = date('d/m/Y \à\s H:i');
