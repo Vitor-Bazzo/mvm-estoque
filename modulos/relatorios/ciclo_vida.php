@@ -465,6 +465,7 @@ require_once __DIR__ . "/../../templates/header.php";
                 <button type="button" onclick="carregarSugestoesWeb()" class="btn-primary" style="padding:8px 14px; font-size:12.5px;">🔍 Buscar na Internet</button>
             </div>
         </div>
+        <div id="aviso-compat-sugestoes" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); color:var(--text); font-size:12.5px; line-height:1.45;"></div>
         <div id="grid-sugestoes-web" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:16px;">
             <div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">⏳ Buscando produtos compatíveis com o seu perfil na internet...</div>
         </div>
@@ -500,6 +501,15 @@ async function carregarSugestoesWeb() {
             return;
         }
         sub.innerHTML = 'Perfil detectado: <strong>' + escPlmHtml(data.perfil_nicho) + '</strong> &bull; Fonte: <strong>' + escPlmHtml(data.fonte) + '</strong>';
+        const avisoBox = document.getElementById('aviso-compat-sugestoes');
+        if (avisoBox) {
+            if (data.aviso_compatibilidade) {
+                avisoBox.innerHTML = '⚠️ <strong>Filtro de Compatibilidade:</strong> ' + escPlmHtml(data.aviso_compatibilidade);
+                avisoBox.style.display = 'block';
+            } else {
+                avisoBox.style.display = 'none';
+            }
+        }
         grid.innerHTML = data.sugestoes.map(s => {
             const mkNome = s.marketplaceNome || s.origem || 'Mercado Livre';
             const mkCor = s.marketplaceCor || '#eab308';
