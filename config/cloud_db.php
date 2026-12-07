@@ -46,9 +46,35 @@ class MvmCloudDB {
 
         if ($isNovo) {
             $this->inicializarDadosPadrao();
+        } else {
+            $this->garantirTabelaCurvaAbc();
         }
 
         $this->sincronizarUsuarioSessao();
+    }
+
+    private function garantirTabelaCurvaAbc(): void {
+        try {
+            $this->pdo->exec("
+                CREATE TABLE IF NOT EXISTS curva_abc (
+                    idCurva INTEGER PRIMARY KEY AUTOINCREMENT,
+                    idUsuario INTEGER NOT NULL DEFAULT 1,
+                    idProduto INTEGER NOT NULL,
+                    classeABC TEXT NOT NULL DEFAULT 'C',
+                    posicaoRanking INTEGER NOT NULL DEFAULT 1,
+                    quantidadeVendida INTEGER NOT NULL DEFAULT 0,
+                    valorConsumo REAL NOT NULL DEFAULT 0.00,
+                    percentualParticipacao REAL NOT NULL DEFAULT 0.00,
+                    percentualAcumulado REAL NOT NULL DEFAULT 0.00,
+                    criterioBase TEXT NOT NULL DEFAULT 'FATURAMENTO',
+                    dataCalculo TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE (idUsuario, idProduto)
+                );
+                CREATE INDEX IF NOT EXISTS idx_curva_usuario_classe ON curva_abc (idUsuario, classeABC, posicaoRanking);
+            ");
+        } catch (\Throwable $e) {
+            // Ignora caso o banco ainda esteja inicializando
+        }
     }
 
     private function sincronizarUsuarioSessao(): void {
@@ -339,6 +365,22 @@ class MvmCloudDB {
                 dataMovimento TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 dataDevolucao TEXT DEFAULT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS curva_abc (
+                idCurva INTEGER PRIMARY KEY AUTOINCREMENT,
+                idUsuario INTEGER NOT NULL DEFAULT 1,
+                idProduto INTEGER NOT NULL,
+                classeABC TEXT NOT NULL DEFAULT 'C',
+                posicaoRanking INTEGER NOT NULL DEFAULT 1,
+                quantidadeVendida INTEGER NOT NULL DEFAULT 0,
+                valorConsumo REAL NOT NULL DEFAULT 0.00,
+                percentualParticipacao REAL NOT NULL DEFAULT 0.00,
+                percentualAcumulado REAL NOT NULL DEFAULT 0.00,
+                criterioBase TEXT NOT NULL DEFAULT 'FATURAMENTO',
+                dataCalculo TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (idUsuario, idProduto)
+            );
+            CREATE INDEX IF NOT EXISTS idx_curva_usuario_classe ON curva_abc (idUsuario, classeABC, posicaoRanking);
         ");
 
         $valPlano = date('Y-m-d', strtotime('+30 days'));

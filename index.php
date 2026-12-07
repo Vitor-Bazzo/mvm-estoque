@@ -6,6 +6,15 @@ require_once 'config/upload.php';
 
 // Busca os dados consolidados para os gráficos e KPIs
 $dadosBI = obterDadosDashboardBI();
+if (!empty($_GET['recalcular_abc']) && isset($_SESSION['usuarioLogado'])) {
+    $criterioLabel = (($dadosBI['curva_abc']['criterio_base'] ?? 'FATURAMENTO') === 'FATURAMENTO')
+        ? 'Faturamento de Vendas'
+        : 'Valor em Estoque';
+    $_SESSION['flash_dashboard'] = [
+        'tipo' => 'sucesso',
+        'texto' => "Curva ABC recalculada e gravada na tabela curva_abc (Base: {$criterioLabel})."
+    ];
+}
 ?>
 
 <div class="page-container">
@@ -455,15 +464,30 @@ $dadosBI = obterDadosDashboardBI();
                 </div>
             <?php endif; ?>
 
-            <!-- PAINEL 2: CLASSIFICAÇÃO CURVA ABC (REGRA DE PARETO 80/20) -->
+            <!-- PAINEL 2: CLASSIFICAÇÃO CURVA ABC (REGRA DE PARETO 80/15/5 — TABELA curva_abc) -->
             <?php if (!empty($dadosBI['curva_abc'])): ?>
-                <div class="pbi-visual-card" style="margin-bottom: 24px;">
-                    <div class="pbi-visual-header" style="border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;">
+                <?php
+                    $criterioBaseAbc = $dadosBI['curva_abc']['criterio_base'] ?? 'FATURAMENTO';
+                    $dataCalculoAbc = $dadosBI['curva_abc']['data_calculo'] ?? '';
+                ?>
+                <div class="pbi-visual-card" id="curva-abc" style="margin-bottom: 24px;">
+                    <div class="pbi-visual-header" style="border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                         <div class="pbi-visual-title-box">
                             <h3 style="display: flex; align-items: center; gap: 8px;">
-                                <span>⚖️</span> Curva ABC de Estoque (Classificação Pareto)
+                                <span>⚖️</span> Curva ABC de Estoque (Classificação Pareto 80/15/5)
                             </h3>
-                            <p>Hierarquia de relevância operacional e financeira para tomada de decisão no armazém</p>
+                            <p>
+                                Critério ativo: <strong><?= $criterioBaseAbc === 'FATURAMENTO' ? 'Faturamento de Vendas Válidas' : 'Valor em Estoque (sem vendas registradas)' ?></strong>
+                                <?= !empty($dataCalculoAbc) ? ' &bull; Apurado em ' . htmlspecialchars($dataCalculoAbc) : '' ?>
+                            </p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(99, 102, 241, 0.12); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.28);">
+                                🗄️ Tabela curva_abc
+                            </span>
+                            <a href="<?= url('index.php?recalcular_abc=1#curva-abc') ?>" class="pbi-btn" style="padding: 6px 12px; font-size: 12px;" title="Recalcular classificação Pareto e atualizar tabela curva_abc">
+                                🔄 Recalcular
+                            </a>
                         </div>
                     </div>
 
@@ -472,21 +496,28 @@ $dadosBI = obterDadosDashboardBI();
                         <div style="background: rgba(16, 185, 129, 0.08); border: 1.5px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-md); padding: 20px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <strong style="font-size: 16px; color: #10b981;">Classe A (Críticos / VIP)</strong>
-                                <span style="background: #10b981; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;">~80% do Valor</span>
+                                <span style="background: #10b981; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;" title="Faixa Pareto: até 80% do valor acumulado"><?= number_format((float)($dadosBI['curva_abc']['A']['percentual_valor'] ?? 0), 1, ',', '.') ?>% do Valor</span>
                             </div>
                             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-                                Itens de altíssimo valor e giro. Jamais podem faltar no armazém.
+                                Itens de altíssimo valor e giro (faixa Pareto ~80%). Jamais podem faltar no armazém.
                             </p>
                             <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text-main);">
-                                Total: <?= $dadosBI['curva_abc']['A']['qtd_itens'] ?> produto(s) &bull; R$ <?= number_format($dadosBI['curva_abc']['A']['total_faturado'], 2, ',', '.') ?>
+                                Total: <?= (int)$dadosBI['curva_abc']['A']['qtd_itens'] ?> produto(s) &bull; R$ <?= number_format((float)$dadosBI['curva_abc']['A']['total_faturado'], 2, ',', '.') ?>
                             </div>
                             <ul style="list-style: none; padding: 0; font-size: 12px; color: var(--text-main);">
-                                <?php foreach (array_slice($dadosBI['curva_abc']['A']['produtos'], 0, 4) as $prodA): ?>
-                                    <li style="padding: 4px 0; border-top: 1px dashed rgba(16, 185, 129, 0.2); display: flex; justify-content: space-between;">
-                                        <span>• <?= htmlspecialchars($prodA['nomeProduto']) ?></span>
-                                        <strong>R$ <?= number_format($prodA['baseCalculo'], 2, ',', '.') ?></strong>
-                                    </li>
-                                <?php endforeach; ?>
+                                <?php if (empty($dadosBI['curva_abc']['A']['produtos'])): ?>
+                                    <li style="padding: 6px 0; color: var(--text-muted); font-style: italic;">Nenhum produto nesta faixa no momento.</li>
+                                <?php else: ?>
+                                    <?php foreach (array_slice($dadosBI['curva_abc']['A']['produtos'], 0, 5) as $prodA): ?>
+                                        <li style="padding: 5px 0; border-top: 1px dashed rgba(16, 185, 129, 0.2); display: flex; justify-content: space-between; gap: 8px;">
+                                            <span><strong>#<?= (int)($prodA['posicaoRanking'] ?? 1) ?></strong> <?= htmlspecialchars($prodA['nomeProduto']) ?></span>
+                                            <strong style="white-space: nowrap;">R$ <?= number_format((float)($prodA['valorConsumo'] ?? $prodA['baseCalculo']), 2, ',', '.') ?> <span style="font-size: 10.5px; color: #10b981;">(<?= number_format((float)($prodA['percentualParticipacao'] ?? 0), 1, ',', '.') ?>%)</span></strong>
+                                        </li>
+                                    <?php endforeach; ?>
+                                    <?php if (count($dadosBI['curva_abc']['A']['produtos']) > 5): ?>
+                                        <li style="padding-top: 6px; font-size: 11px; color: var(--text-muted);">+ <?= count($dadosBI['curva_abc']['A']['produtos']) - 5 ?> produto(s) na Classe A</li>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </ul>
                         </div>
 
@@ -494,21 +525,28 @@ $dadosBI = obterDadosDashboardBI();
                         <div style="background: rgba(245, 158, 11, 0.08); border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md); padding: 20px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <strong style="font-size: 16px; color: #f59e0b;">Classe B (Intermediários)</strong>
-                                <span style="background: #f59e0b; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;">~15% do Valor</span>
+                                <span style="background: #f59e0b; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;" title="Faixa Pareto: de 80% a 95% do valor acumulado"><?= number_format((float)($dadosBI['curva_abc']['B']['percentual_valor'] ?? 0), 1, ',', '.') ?>% do Valor</span>
                             </div>
                             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-                                Relevância média. Controle de estoque moderado e reposições periódicas.
+                                Relevância média (faixa Pareto ~15%). Controle de estoque moderado e reposições periódicas.
                             </p>
                             <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text-main);">
-                                Total: <?= $dadosBI['curva_abc']['B']['qtd_itens'] ?> produto(s) &bull; R$ <?= number_format($dadosBI['curva_abc']['B']['total_faturado'], 2, ',', '.') ?>
+                                Total: <?= (int)$dadosBI['curva_abc']['B']['qtd_itens'] ?> produto(s) &bull; R$ <?= number_format((float)$dadosBI['curva_abc']['B']['total_faturado'], 2, ',', '.') ?>
                             </div>
                             <ul style="list-style: none; padding: 0; font-size: 12px; color: var(--text-main);">
-                                <?php foreach (array_slice($dadosBI['curva_abc']['B']['produtos'], 0, 4) as $prodB): ?>
-                                    <li style="padding: 4px 0; border-top: 1px dashed rgba(245, 158, 11, 0.2); display: flex; justify-content: space-between;">
-                                        <span>• <?= htmlspecialchars($prodB['nomeProduto']) ?></span>
-                                        <strong>R$ <?= number_format($prodB['baseCalculo'], 2, ',', '.') ?></strong>
-                                    </li>
-                                <?php endforeach; ?>
+                                <?php if (empty($dadosBI['curva_abc']['B']['produtos'])): ?>
+                                    <li style="padding: 6px 0; color: var(--text-muted); font-style: italic;">Nenhum produto nesta faixa no momento.</li>
+                                <?php else: ?>
+                                    <?php foreach (array_slice($dadosBI['curva_abc']['B']['produtos'], 0, 5) as $prodB): ?>
+                                        <li style="padding: 5px 0; border-top: 1px dashed rgba(245, 158, 11, 0.2); display: flex; justify-content: space-between; gap: 8px;">
+                                            <span><strong>#<?= (int)($prodB['posicaoRanking'] ?? 1) ?></strong> <?= htmlspecialchars($prodB['nomeProduto']) ?></span>
+                                            <strong style="white-space: nowrap;">R$ <?= number_format((float)($prodB['valorConsumo'] ?? $prodB['baseCalculo']), 2, ',', '.') ?> <span style="font-size: 10.5px; color: #f59e0b;">(<?= number_format((float)($prodB['percentualParticipacao'] ?? 0), 1, ',', '.') ?>%)</span></strong>
+                                        </li>
+                                    <?php endforeach; ?>
+                                    <?php if (count($dadosBI['curva_abc']['B']['produtos']) > 5): ?>
+                                        <li style="padding-top: 6px; font-size: 11px; color: var(--text-muted);">+ <?= count($dadosBI['curva_abc']['B']['produtos']) - 5 ?> produto(s) na Classe B</li>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </ul>
                         </div>
 
@@ -516,21 +554,28 @@ $dadosBI = obterDadosDashboardBI();
                         <div style="background: rgba(148, 163, 184, 0.08); border: 1.5px solid rgba(148, 163, 184, 0.35); border-radius: var(--radius-md); padding: 20px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <strong style="font-size: 16px; color: #64748b;">Classe C (Baixo Impacto)</strong>
-                                <span style="background: #64748b; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;">~5% do Valor</span>
+                                <span style="background: #64748b; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;" title="Faixa Pareto: últimos 5% do valor acumulado ou sem saída"><?= number_format((float)($dadosBI['curva_abc']['C']['percentual_valor'] ?? 0), 1, ',', '.') ?>% do Valor</span>
                             </div>
                             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-                                Muitos itens com baixo impacto financeiro. Permite compras em lote espaçado.
+                                Baixo impacto financeiro ou sem saída (faixa Pareto ~5%). Permite compras em lote espaçado.
                             </p>
                             <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text-main);">
-                                Total: <?= $dadosBI['curva_abc']['C']['qtd_itens'] ?> produto(s) &bull; R$ <?= number_format($dadosBI['curva_abc']['C']['total_faturado'], 2, ',', '.') ?>
+                                Total: <?= (int)$dadosBI['curva_abc']['C']['qtd_itens'] ?> produto(s) &bull; R$ <?= number_format((float)$dadosBI['curva_abc']['C']['total_faturado'], 2, ',', '.') ?>
                             </div>
                             <ul style="list-style: none; padding: 0; font-size: 12px; color: var(--text-main);">
-                                <?php foreach (array_slice($dadosBI['curva_abc']['C']['produtos'], 0, 4) as $prodC): ?>
-                                    <li style="padding: 4px 0; border-top: 1px dashed rgba(148, 163, 184, 0.2); display: flex; justify-content: space-between;">
-                                        <span>• <?= htmlspecialchars($prodC['nomeProduto']) ?></span>
-                                        <strong>R$ <?= number_format($prodC['baseCalculo'], 2, ',', '.') ?></strong>
-                                    </li>
-                                <?php endforeach; ?>
+                                <?php if (empty($dadosBI['curva_abc']['C']['produtos'])): ?>
+                                    <li style="padding: 6px 0; color: var(--text-muted); font-style: italic;">Nenhum produto nesta faixa no momento.</li>
+                                <?php else: ?>
+                                    <?php foreach (array_slice($dadosBI['curva_abc']['C']['produtos'], 0, 5) as $prodC): ?>
+                                        <li style="padding: 5px 0; border-top: 1px dashed rgba(148, 163, 184, 0.2); display: flex; justify-content: space-between; gap: 8px;">
+                                            <span><strong>#<?= (int)($prodC['posicaoRanking'] ?? 1) ?></strong> <?= htmlspecialchars($prodC['nomeProduto']) ?></span>
+                                            <strong style="white-space: nowrap;">R$ <?= number_format((float)($prodC['valorConsumo'] ?? $prodC['baseCalculo']), 2, ',', '.') ?> <span style="font-size: 10.5px; color: #94a3b8;">(<?= number_format((float)($prodC['percentualParticipacao'] ?? 0), 1, ',', '.') ?>%)</span></strong>
+                                        </li>
+                                    <?php endforeach; ?>
+                                    <?php if (count($dadosBI['curva_abc']['C']['produtos']) > 5): ?>
+                                        <li style="padding-top: 6px; font-size: 11px; color: var(--text-muted);">+ <?= count($dadosBI['curva_abc']['C']['produtos']) - 5 ?> produto(s) na Classe C</li>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </ul>
                         </div>
                     </div>

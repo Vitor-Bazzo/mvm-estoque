@@ -9,6 +9,7 @@ USE bdmvm;
 -- Apaga Views e Tabelas na ordem correta para respeitar chaves estrangeiras
 DROP VIEW IF EXISTS vw_resumo_financeiro_produto;
 DROP VIEW IF EXISTS vw_estoque_critico;
+DROP TABLE IF EXISTS curva_abc;
 DROP TABLE IF EXISTS movimento;
 DROP TABLE IF EXISTS produto;
 DROP TABLE IF EXISTS fornecedor;
@@ -220,7 +221,26 @@ SET m.precoUnitario = p.preco,
     m.custoUnitario = p.precoCusto,
     m.valorTotal    = ROUND(m.quantidade * p.preco, 2);
 
--- 6. VIEWS ANALÍTICAS DO BANCO DE DADOS
+-- 6. TABELA DEDICADA DE CLASSIFICAÇÃO CURVA ABC (PARETO 80/15/5)
+CREATE TABLE curva_abc (
+    idCurva INT AUTO_INCREMENT PRIMARY KEY,
+    idUsuario INT NOT NULL DEFAULT 1,
+    idProduto INT NOT NULL,
+    classeABC ENUM('A', 'B', 'C') NOT NULL DEFAULT 'C',
+    posicaoRanking INT NOT NULL DEFAULT 1,
+    quantidadeVendida INT NOT NULL DEFAULT 0,
+    valorConsumo DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    percentualParticipacao DECIMAL(6, 2) NOT NULL DEFAULT 0.00,
+    percentualAcumulado DECIMAL(6, 2) NOT NULL DEFAULT 0.00,
+    criterioBase VARCHAR(30) NOT NULL DEFAULT 'FATURAMENTO',
+    dataCalculo DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_curva_usuario_produto (idUsuario, idProduto),
+    INDEX idx_curva_usuario_classe (idUsuario, classeABC, posicaoRanking),
+    CONSTRAINT fk_curva_usuario FOREIGN KEY (idUsuario) REFERENCES usuario(idUsuario) ON DELETE CASCADE,
+    CONSTRAINT fk_curva_produto FOREIGN KEY (idProduto) REFERENCES produto(idProduto) ON DELETE CASCADE
+);
+
+-- 7. VIEWS ANALÍTICAS DO BANCO DE DADOS
 CREATE OR REPLACE VIEW vw_estoque_critico AS
 SELECT 
     p.idProduto, p.idUsuario, p.codigoBarras, p.nomeProduto, p.categoria,

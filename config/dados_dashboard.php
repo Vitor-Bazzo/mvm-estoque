@@ -9,6 +9,217 @@
 
 require_once __DIR__ . '/conexao.php';
 
+/**
+ * Recalcula a classificação Curva ABC (Regra de Pareto 80/15/5),
+ * persiste os resultados na tabela dedicada `curva_abc` e retorna os dados lidos do banco.
+ */
+function recalcularEPersistirCurvaABC($conexao, $idUsuario) {
+    $idUsuario = (int)$idUsuario;
+    $agoraSql = date('Y-m-d H:i:s');
+
+    $curva = [
+        'A' => ['produtos' => [], 'total_faturado' => 0.0, 'qtd_itens' => 0, 'percentual_valor' => 0.0],
+        'B' => ['produtos' => [], 'total_faturado' => 0.0, 'qtd_itens' => 0, 'percentual_valor' => 0.0],
+        'C' => ['produtos' => [], 'total_faturado' => 0.0, 'qtd_itens' => 0, 'percentual_valor' => 0.0],
+        'criterio_base' => 'FATURAMENTO',
+        'total_base' => 0.0,
+        'data_calculo' => date('d/m/Y H:i'),
+        'persistida_banco' => false
+    ];
+
+    $sqlAgg = "
+        SELECT 
+            p.idProduto, p.nomeProduto, p.categoria, p.preco, p.quantidade,
+            COALESCE(SUM(CASE WHEN m.tipoMovimento = 'SAIDA' AND m.dataDevolucao IS NULL AND (m.motivoAjuste IS NULL OR m.motivoAjuste = '') THEN m.quantidade ELSE 0 END), 0) AS quantidade_vendida,
+            COALESCE(SUM(CASE WHEN m.tipoMovimento = 'SAIDA' AND m.dataDevolucao IS NULL AND (m.motivoAjuste IS NULL OR m.motivoAjuste = '') THEN (CASE WHEN m.valorTotal > 0 THEN m.valorTotal ELSE m.quantidade * COALESCE(NULLIF(m.precoUnitario, 0), p.preco) END) ELSE 0 END), 0) AS faturamento_produto,
+            (p.quantidade * p.preco) AS valor_estoque
+        FROM produto p
+        LEFT JOIN movimento m ON m.idProduto = p.idProduto AND m.idUsuario = p.idUsuario
+        WHERE p.idUsuario = ?
+        GROUP BY p.idProduto, p.nomeProduto, p.categoria, p.preco, p.quantidade
+    ";
+
+    $candidatos = [];
+    $somaVendas = 0.0;
+    $somaEstoque = 0.0;
+
+    if ($stmtAgg = mvm_db_prepare($conexao, $sqlAgg)) {
+        mvm_db_stmt_bind_param($stmtAgg, "i", $idUsuario);
+        mvm_db_stmt_execute($stmtAgg);
+        $resAgg = mvm_db_stmt_get_result($stmtAgg);
+        if ($resAgg) {
+            while ($row = mvm_db_fetch_assoc($resAgg)) {
+                $fat = round((float)$row['faturamento_produto'], 2);
+                $valEst = round((float)$row['valor_estoque'], 2);
+                $somaVendas += $fat;
+                $somaEstoque += $valEst;
+                $candidatos[] = [
+                    'idProduto' => (int)$row['idProduto'],
+                    'nomeProduto' => $row['nomeProduto'],
+                    'categoria' => $row['categoria'],
+                    'preco' => (float)$row['preco'],
+                    'quantidade' => (int)$row['quantidade'],
+                    'quantidadeVendida' => (int)$row['quantidade_vendida'],
+                    'faturamento_produto' => $fat,
+                    'valor_estoque' => $valEst
+                ];
+            }
+        }
+        mvm_db_stmt_close($stmtAgg);
+    }
+
+    // Critério uniforme para todos os produtos (nunca mistura faturamento com estoque)
+    $criterioBase = ($somaVendas > 0) ? 'FATURAMENTO' : 'VALOR_ESTOQUE';
+    $totalBase = round($criterioBase === 'FATURAMENTO' ? $somaVendas : $somaEstoque, 2);
+    $curva['criterio_base'] = $criterioBase;
+    $curva['total_base'] = $totalBase;
+
+    foreach ($candidatos as &$c) {
+        $c['valorConsumo'] = ($criterioBase === 'FATURAMENTO') ? $c['faturamento_produto'] : $c['valor_estoque'];
+    }
+    unset($c);
+
+    usort($candidatos, function ($a, $b) {
+        if ($b['valorConsumo'] != $a['valorConsumo']) {
+            return ($b['valorConsumo'] > $a['valorConsumo']) ? 1 : -1;
+        }
+        if ($b['quantidadeVendida'] !== $a['quantidadeVendida']) {
+            return $b['quantidadeVendida'] - $a['quantidadeVendida'];
+        }
+        if ($b['valor_estoque'] != $a['valor_estoque']) {
+            return ($b['valor_estoque'] > $a['valor_estoque']) ? 1 : -1;
+        }
+        return $a['idProduto'] - $b['idProduto'];
+    });
+
+    // Calcula classificação Pareto 80/15/5 com percentual acumulado antes do item
+    $acumulado = 0.0;
+    $calculados = [];
+    foreach ($candidatos as $idx => $c) {
+        $val = (float)$c['valorConsumo'];
+        $pctAnterior = ($totalBase > 0) ? ($acumulado / $totalBase) * 100 : 100;
+        $pctItem = ($totalBase > 0) ? ($val / $totalBase) * 100 : 0;
+        $acumulado += $val;
+        $pctAcum = ($totalBase > 0) ? min(100.0, ($acumulado / $totalBase) * 100) : 100.0;
+
+        $classe = 'C';
+        if ($totalBase > 0 && $val > 0) {
+            if ($idx === 0 || $pctAnterior < 80.0) {
+                $classe = 'A';
+            } elseif ($pctAnterior < 95.0) {
+                $classe = 'B';
+            } else {
+                $classe = 'C';
+            }
+        }
+
+        $calculados[] = array_merge($c, [
+            'classeABC' => $classe,
+            'posicaoRanking' => $idx + 1,
+            'valorConsumo' => round($val, 2),
+            'baseCalculo' => round($val, 2),
+            'percentualParticipacao' => round($pctItem, 2),
+            'percentualAcumulado' => round($pctAcum, 2),
+            'criterioBase' => $criterioBase,
+            'dataCalculo' => $agoraSql
+        ]);
+    }
+
+    // Persiste a classificação na tabela dedicada curva_abc e lê de volta do banco
+    $lidosDoBanco = [];
+    try {
+        mvm_db_begin_transaction($conexao);
+
+        if ($stmtDel = mvm_db_prepare($conexao, "DELETE FROM curva_abc WHERE idUsuario = ?")) {
+            mvm_db_stmt_bind_param($stmtDel, "i", $idUsuario);
+            mvm_db_stmt_execute($stmtDel);
+            mvm_db_stmt_close($stmtDel);
+        }
+
+        if (!empty($calculados)) {
+            $sqlIns = "
+                INSERT INTO curva_abc (
+                    idUsuario, idProduto, classeABC, posicaoRanking, quantidadeVendida,
+                    valorConsumo, percentualParticipacao, percentualAcumulado, criterioBase, dataCalculo
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ";
+            if ($stmtIns = mvm_db_prepare($conexao, $sqlIns)) {
+                foreach ($calculados as $reg) {
+                    $pId = (int)$reg['idProduto'];
+                    $pCl = (string)$reg['classeABC'];
+                    $pRk = (int)$reg['posicaoRanking'];
+                    $pQv = (int)$reg['quantidadeVendida'];
+                    $pVc = (float)$reg['valorConsumo'];
+                    $pPp = (float)$reg['percentualParticipacao'];
+                    $pPa = (float)$reg['percentualAcumulado'];
+                    $pCb = (string)$reg['criterioBase'];
+                    $pDt = (string)$reg['dataCalculo'];
+                    mvm_db_stmt_bind_param($stmtIns, "iisiidddss", $idUsuario, $pId, $pCl, $pRk, $pQv, $pVc, $pPp, $pPa, $pCb, $pDt);
+                    mvm_db_stmt_execute($stmtIns);
+                }
+                mvm_db_stmt_close($stmtIns);
+            }
+        }
+
+        mvm_db_commit($conexao);
+
+        $sqlRead = "
+            SELECT 
+                c.idCurva, c.idProduto, c.classeABC, c.posicaoRanking, c.quantidadeVendida,
+                c.valorConsumo, c.percentualParticipacao, c.percentualAcumulado, c.criterioBase, c.dataCalculo,
+                p.nomeProduto, p.categoria, p.preco, p.quantidade
+            FROM curva_abc c
+            INNER JOIN produto p ON p.idProduto = c.idProduto
+            WHERE c.idUsuario = ?
+            ORDER BY c.posicaoRanking ASC
+        ";
+        if ($stmtRead = mvm_db_prepare($conexao, $sqlRead)) {
+            mvm_db_stmt_bind_param($stmtRead, "i", $idUsuario);
+            mvm_db_stmt_execute($stmtRead);
+            $resRead = mvm_db_stmt_get_result($stmtRead);
+            if ($resRead) {
+                while ($r = mvm_db_fetch_assoc($resRead)) {
+                    $r['valorConsumo'] = round((float)$r['valorConsumo'], 2);
+                    $r['baseCalculo'] = $r['valorConsumo'];
+                    $r['percentualParticipacao'] = round((float)$r['percentualParticipacao'], 2);
+                    $r['percentualAcumulado'] = round((float)$r['percentualAcumulado'], 2);
+                    $r['posicaoRanking'] = (int)$r['posicaoRanking'];
+                    $r['quantidadeVendida'] = (int)$r['quantidadeVendida'];
+                    $lidosDoBanco[] = $r;
+                }
+            }
+            mvm_db_stmt_close($stmtRead);
+        }
+        $curva['persistida_banco'] = true;
+    } catch (Throwable $e) {
+        @mvm_db_rollback($conexao);
+        $lidosDoBanco = $calculados;
+    }
+
+    $fonteFinal = !empty($lidosDoBanco) ? $lidosDoBanco : $calculados;
+    if (!empty($fonteFinal) && !empty($fonteFinal[0]['dataCalculo'])) {
+        $ts = strtotime($fonteFinal[0]['dataCalculo']);
+        if ($ts !== false) {
+            $curva['data_calculo'] = date('d/m/Y H:i', $ts);
+        }
+    }
+
+    foreach ($fonteFinal as $it) {
+        $cl = in_array($it['classeABC'], ['A', 'B', 'C'], true) ? $it['classeABC'] : 'C';
+        $curva[$cl]['produtos'][] = $it;
+        $curva[$cl]['total_faturado'] = round($curva[$cl]['total_faturado'] + (float)$it['valorConsumo'], 2);
+        $curva[$cl]['qtd_itens']++;
+    }
+
+    foreach (['A', 'B', 'C'] as $cl) {
+        $curva[$cl]['percentual_valor'] = ($totalBase > 0)
+            ? round(($curva[$cl]['total_faturado'] / $totalBase) * 100, 1)
+            : 0.0;
+    }
+
+    return $curva;
+}
+
 function obterDadosDashboardBI($idUsuario = null) {
     if ($idUsuario === null) {
         $idUsuario = obterIdUsuarioLogado();
@@ -265,61 +476,8 @@ function obterDadosDashboardBI($idUsuario = null) {
     $dados['kpis']['total_vendas_qtd']   = $totalVendasQtd;
     $dados['kpis']['ticket_medio']       = $totalVendasQtd > 0 ? round($faturamentoAcumulado / $totalVendasQtd, 2) : 0;
 
-    // 6. INTELIGÊNCIA LOGÍSTICA: CURVA ABC DE ESTOQUE (PARETO 80/20)
-    $sqlCurva = "
-        SELECT 
-            p.idProduto, p.nomeProduto, p.categoria, p.preco, p.quantidade,
-            COALESCE(SUM(CASE WHEN m.tipoMovimento = 'SAIDA' AND m.dataDevolucao IS NULL THEN (CASE WHEN m.valorTotal > 0 THEN m.valorTotal ELSE m.quantidade * COALESCE(NULLIF(m.precoUnitario, 0), p.preco) END) ELSE 0 END), 0) AS faturamento_produto,
-            (p.quantidade * p.preco) AS valor_estoque
-        FROM produto p
-        LEFT JOIN movimento m ON m.idProduto = p.idProduto AND m.idUsuario = p.idUsuario
-        WHERE p.idUsuario = ?
-        GROUP BY p.idProduto, p.nomeProduto, p.categoria, p.preco, p.quantidade
-        ORDER BY faturamento_produto DESC, valor_estoque DESC
-    ";
-
-    $dados['curva_abc'] = [
-        'A' => ['produtos' => [], 'total_faturado' => 0, 'qtd_itens' => 0],
-        'B' => ['produtos' => [], 'total_faturado' => 0, 'qtd_itens' => 0],
-        'C' => ['produtos' => [], 'total_faturado' => 0, 'qtd_itens' => 0]
-    ];
-
-    if ($stmtCurva = mysqli_prepare($conexao, $sqlCurva)) {
-        mysqli_stmt_bind_param($stmtCurva, "i", $idUsuario);
-        mysqli_stmt_execute($stmtCurva);
-        $resCurva = mysqli_stmt_get_result($stmtCurva);
-        
-        $listaItens = [];
-        $somaTotalBase = 0;
-        if ($resCurva) {
-            while ($item = mysqli_fetch_assoc($resCurva)) {
-                $baseCalculo = (float)$item['faturamento_produto'] > 0 ? (float)$item['faturamento_produto'] : (float)$item['valor_estoque'];
-                $somaTotalBase += $baseCalculo;
-                $item['baseCalculo'] = $baseCalculo;
-                $listaItens[] = $item;
-            }
-        }
-
-        $acumulado = 0;
-        foreach ($listaItens as $it) {
-            $base = $it['baseCalculo'];
-            $acumulado += $base;
-            $percentAcumulado = ($somaTotalBase > 0) ? ($acumulado / $somaTotalBase) * 100 : 100;
-
-            if ($percentAcumulado <= 80 || count($dados['curva_abc']['A']['produtos']) === 0) {
-                $classe = 'A';
-            } elseif ($percentAcumulado <= 95) {
-                $classe = 'B';
-            } else {
-                $classe = 'C';
-            }
-
-            $it['classeABC'] = $classe;
-            $dados['curva_abc'][$classe]['produtos'][] = $it;
-            $dados['curva_abc'][$classe]['total_faturado'] += $base;
-            $dados['curva_abc'][$classe]['qtd_itens']++;
-        }
-    }
+    // 6. INTELIGÊNCIA LOGÍSTICA: CURVA ABC DE ESTOQUE (PARETO 80/15/5 — PERSISTIDA NA TABELA curva_abc)
+    $dados['curva_abc'] = recalcularEPersistirCurvaABC($conexao, $idUsuario);
 
     // 7. SUGESTÃO INTELIGENTE DE REPOSIÇÃO (PONTO DE PEDIDO POR PRODUTO)
     $sqlReposicao = "
