@@ -442,10 +442,10 @@ require_once __DIR__ . "/../../templates/header.php";
                     <div class="plan-price-box">
                         <div class="plan-price-row">
                             <span class="plan-currency">R$</span>
-                            <span class="plan-amount" data-mensal="149,90" data-anual="119,90">149,90</span>
+                            <span class="plan-amount" data-mensal="1.499,00" data-anual="1.199,00">1.499,00</span>
                             <span class="plan-period">/mês</span>
                         </div>
-                        <div class="plan-annual-note" data-note-mensal="Faturado mensalmente sem fidelidade" data-note-anual="R$ 1.438,80/ano (Economia de R$ 360,00)">
+                        <div class="plan-annual-note" data-note-mensal="Faturado mensalmente sem fidelidade" data-note-anual="R$ 14.388,00/ano (Economia de R$ 3.600,00)">
                             Faturado mensalmente sem fidelidade
                         </div>
                     </div>
@@ -465,7 +465,7 @@ require_once __DIR__ . "/../../templates/header.php";
                 <?php if ($idUsuario > 0 && $planoAtual === 'ESSENCIAL'): ?>
                     <button type="button" class="btn-plan-select btn-plan-current" disabled>✓ Seu Plano Atual</button>
                 <?php elseif ($idUsuario > 0): ?>
-                    <button type="button" class="btn-plan-select btn-plan-essencial" onclick="abrirCheckoutPlano('ESSENCIAL', 'Essencial', '149,90', '119,90')">
+                    <button type="button" class="btn-plan-select btn-plan-essencial" onclick="abrirCheckoutPlano('ESSENCIAL', 'Essencial', '1.499,00', '1.199,00')">
                         Mudar para Essencial
                     </button>
                 <?php else: ?>
@@ -488,10 +488,10 @@ require_once __DIR__ . "/../../templates/header.php";
                     <div class="plan-price-box">
                         <div class="plan-price-row">
                             <span class="plan-currency">R$</span>
-                            <span class="plan-amount" data-mensal="349,90" data-anual="279,90">349,90</span>
+                            <span class="plan-amount" data-mensal="3.499,00" data-anual="2.799,00">3.499,00</span>
                             <span class="plan-period">/mês</span>
                         </div>
-                        <div class="plan-annual-note" data-note-mensal="Faturado mensalmente sem fidelidade" data-note-anual="R$ 3.358,80/ano (Economia de R$ 840,00)">
+                        <div class="plan-annual-note" data-note-mensal="Faturado mensalmente sem fidelidade" data-note-anual="R$ 33.588,00/ano (Economia de R$ 8.400,00)">
                             Faturado mensalmente sem fidelidade
                         </div>
                     </div>
@@ -511,7 +511,7 @@ require_once __DIR__ . "/../../templates/header.php";
                 <?php if ($idUsuario > 0 && $planoAtual === 'PADRAO'): ?>
                     <button type="button" class="btn-plan-select btn-plan-current" disabled>✓ Seu Plano Atual</button>
                 <?php elseif ($idUsuario > 0): ?>
-                    <button type="button" class="btn-plan-select btn-plan-padrao" onclick="abrirCheckoutPlano('PADRAO', 'Padrão Comercial', '349,90', '279,90')">
+                    <button type="button" class="btn-plan-select btn-plan-padrao" onclick="abrirCheckoutPlano('PADRAO', 'Padrão Comercial', '3.499,00', '2.799,00')">
                         <span>⚡</span> Assinar Plano Padrão
                     </button>
                 <?php else: ?>
@@ -670,7 +670,7 @@ require_once __DIR__ . "/../../templates/header.php";
                     <div id="checkout-ciclo-label" style="font-size: 11.5px; color: #10b981; font-weight: 700;">Ciclo Mensal</div>
                 </div>
                 <div style="text-align: right;">
-                    <strong id="checkout-valor-plano" style="font-size: 22px; font-weight: 900; color: var(--primary);">R$ 449,90</strong>
+                    <strong id="checkout-valor-plano" style="font-size: 22px; font-weight: 900; color: var(--primary);">R$ 3.499,00</strong>
                     <div style="font-size: 11px; color: var(--text-muted);">/mês</div>
                 </div>
             </div>

@@ -123,8 +123,8 @@ require_once __DIR__ . "/../../templates/header.php";
             <div class="form-group">
                 <label for="plano">Plano de Assinatura MVM *</label>
                 <select id="plano" name="plano" required>
-                    <option value="ESSENCIAL" <?= $planoGet === 'ESSENCIAL' ? 'selected' : '' ?>>📦 Essencial (R$ 149,90/mês) — Pequenas empresas • Até 100 produtos</option>
-                    <option value="PADRAO" <?= $planoGet === 'PADRAO' ? 'selected' : '' ?>>⭐ Padrão (R$ 349,90/mês) — Médias empresas • Até 1.000 produtos + Kardex &amp; FEFO</option>
+                    <option value="ESSENCIAL" <?= $planoGet === 'ESSENCIAL' ? 'selected' : '' ?>>📦 Essencial (R$ 1.499,00/mês) — Pequenas empresas • Até 100 produtos</option>
+                    <option value="PADRAO" <?= $planoGet === 'PADRAO' ? 'selected' : '' ?>>⭐ Padrão (R$ 3.499,00/mês) — Médias empresas • Até 1.000 produtos + Kardex &amp; FEFO</option>
                     <option value="PREMIUM" <?= $planoGet === 'PREMIUM' ? 'selected' : '' ?>>👑 Premium Enterprise (Preços a consultar) — Grandes empresas • Sob medida</option>
                 </select>
             </div>
