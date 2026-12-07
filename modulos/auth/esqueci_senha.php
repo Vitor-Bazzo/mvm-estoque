@@ -21,26 +21,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (is_string($conexao)) {
                 $mensagemErro = $conexao;
             } else {
-                $sql = "SELECT idUsuario, nomeUsuario, emailUsuario FROM usuario WHERE emailUsuario = ? OR nomeUsuario = ? LIMIT 1";
-                $stmt = mysqli_prepare($conexao, $sql);
-                mysqli_stmt_bind_param($stmt, "ss", $identificador, $identificador);
-                mysqli_stmt_execute($stmt);
-                $res = mysqli_stmt_get_result($stmt);
+                $sql = "SELECT idUsuario, nomeUsuario, emailUsuario FROM usuario WHERE LOWER(emailUsuario) = LOWER(?) OR LOWER(nomeUsuario) = LOWER(?) LIMIT 1";
+                $stmt = mvm_db_prepare($conexao, $sql);
+                mvm_db_stmt_bind_param($stmt, "ss", $identificador, $identificador);
+                mvm_db_stmt_execute($stmt);
+                $res = mvm_db_stmt_get_result($stmt);
                 $usuarioRow = $res ? mysqli_fetch_assoc($res) : null;
-                mysqli_stmt_close($stmt);
+                if ($stmt instanceof \mysqli_stmt) mysqli_stmt_close($stmt);
 
                 if (!$usuarioRow) {
                     $mensagemErro = "Nenhuma conta foi encontrada com este e-mail ou nome de usuário.";
-                    mysqli_close($conexao);
+                    if ($conexao instanceof \mysqli) mysqli_close($conexao);
+                } elseif (empty($usuarioRow['emailUsuario']) || !filter_var($usuarioRow['emailUsuario'], FILTER_VALIDATE_EMAIL)) {
+                    $mensagemErro = "A conta encontrada não possui um e-mail válido cadastrado. Atualize o e-mail em Meu Perfil.";
+                    if ($conexao instanceof \mysqli) mysqli_close($conexao);
                 } else {
                     $codigo = sprintf('%06d', random_int(100000, 999999));
                     $tokenHash = hash('sha256', $codigo);
+                    $expiraEm = date('Y-m-d H:i:s', time() + 1800);
 
-                    $stmtUpd = mysqli_prepare($conexao, "UPDATE usuario SET tokenRecuperacao = ?, expiraRecuperacao = DATE_ADD(NOW(), INTERVAL 30 MINUTE) WHERE idUsuario = ?");
-                    mysqli_stmt_bind_param($stmtUpd, "si", $tokenHash, $usuarioRow['idUsuario']);
-                    mysqli_stmt_execute($stmtUpd);
-                    mysqli_stmt_close($stmtUpd);
-                    mysqli_close($conexao);
+                    $stmtUpd = mvm_db_prepare($conexao, "UPDATE usuario SET tokenRecuperacao = ?, expiraRecuperacao = ? WHERE idUsuario = ?");
+                    mvm_db_stmt_bind_param($stmtUpd, "ssi", $tokenHash, $expiraEm, $usuarioRow['idUsuario']);
+                    mvm_db_stmt_execute($stmtUpd);
+                    if ($stmtUpd instanceof \mysqli_stmt) mysqli_stmt_close($stmtUpd);
+                    if ($conexao instanceof \mysqli) mysqli_close($conexao);
 
                     $protocolo = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
                     $hostAtual = $_SERVER['HTTP_HOST'] ?? 'localhost:8080';
@@ -53,33 +57,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $linkDireto
                     );
 
-                    $hostLimpo = explode(':', $hostAtual)[0];
-                    $isAmbienteLocal = in_array($hostLimpo, ['localhost', '127.0.0.1']);
-                    $isEmailFicticio = (stripos($usuarioRow['emailUsuario'], '@mvm.com') !== false || stripos($usuarioRow['emailUsuario'], '@email.com') !== false);
-
-                    if ($envio === true && !$isEmailFicticio) {
+                    if ($envio === true) {
                         $_SESSION['flash_recuperacao'] = [
                             'tipo' => 'sucesso',
-                            'texto' => "Enviamos um código de 6 dígitos para <strong>" . htmlspecialchars($usuarioRow['emailUsuario']) . "</strong>. Digite-o abaixo para criar sua nova senha."
+                            'texto' => "Enviamos um código de 6 dígitos para <strong>" . htmlspecialchars($usuarioRow['emailUsuario']) . "</strong>. Confira sua caixa de entrada (e spam) e digite o código abaixo (válido por 30 minutos)."
                         ];
-                    } elseif ($isAmbienteLocal) {
-                        // Em ambiente local (localhost) ou e-mail fictício de demonstração (ex: admin@mvm.com), exibe o código para facilitar testes e banca de TCC
-                        $detalheEnvio = ($envio === true)
-                            ? "Código enviado e também exibido abaixo por ser um e-mail de demonstração (<code>" . htmlspecialchars($usuarioRow['emailUsuario']) . "</code>):"
-                            : "Ambiente Local (XAMPP): Código gerado para <strong>" . htmlspecialchars($usuarioRow['nomeUsuario']) . "</strong>:";
-                        $_SESSION['flash_recuperacao'] = [
-                            'tipo' => 'sucesso',
-                            'texto' => "{$detalheEnvio} Seu código de verificação é <strong style='font-family: monospace; font-size: 15px; background: rgba(16,185,129,0.2); padding: 2px 8px; border-radius: 4px;'>{$codigo}</strong>"
-                        ];
+                        header("Location: redefinir_senha.php?identificador=" . urlencode($usuarioRow['emailUsuario']));
+                        exit;
                     } else {
-                        $_SESSION['flash_recuperacao'] = [
-                            'tipo' => 'erro',
-                            'texto' => "Não foi possível enviar o e-mail de recuperação: " . htmlspecialchars((string)$envio)
-                        ];
+                        $mensagemErro = "Não foi possível enviar o e-mail de recuperação para " . htmlspecialchars($usuarioRow['emailUsuario']) . ": " . (string)$envio;
                     }
-
-                    header("Location: redefinir_senha.php?identificador=" . urlencode($usuarioRow['emailUsuario']));
-                    exit;
                 }
             }
         }

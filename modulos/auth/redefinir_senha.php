@@ -35,33 +35,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (is_string($conexao)) {
                 $mensagemErro = $conexao;
             } else {
-                $sql = "SELECT idUsuario, nomeUsuario, tokenRecuperacao, expiraRecuperacao, (expiraRecuperacao >= NOW()) AS dentroDoPrazo FROM usuario WHERE emailUsuario = ? OR nomeUsuario = ? LIMIT 1";
-                $stmt = mysqli_prepare($conexao, $sql);
-                mysqli_stmt_bind_param($stmt, "ss", $identificador, $identificador);
-                mysqli_stmt_execute($stmt);
-                $res = mysqli_stmt_get_result($stmt);
+                $sql = "SELECT idUsuario, nomeUsuario, tokenRecuperacao, expiraRecuperacao FROM usuario WHERE LOWER(emailUsuario) = LOWER(?) OR LOWER(nomeUsuario) = LOWER(?) LIMIT 1";
+                $stmt = mvm_db_prepare($conexao, $sql);
+                mvm_db_stmt_bind_param($stmt, "ss", $identificador, $identificador);
+                mvm_db_stmt_execute($stmt);
+                $res = mvm_db_stmt_get_result($stmt);
                 $user = $res ? mysqli_fetch_assoc($res) : null;
-                mysqli_stmt_close($stmt);
+                if ($stmt instanceof \mysqli_stmt) mysqli_stmt_close($stmt);
 
                 $codigoHash = hash('sha256', $codigo);
+                $expiraRaw = $user['expiraRecuperacao'] ?? null;
+                $dentroDoPrazo = false;
+                if (!empty($expiraRaw)) {
+                    $expiraTs = is_numeric($expiraRaw)
+                        ? ((int)$expiraRaw > 9999999999 ? (int)floor(((int)$expiraRaw) / 1000) : (int)$expiraRaw)
+                        : (int)strtotime((string)$expiraRaw);
+                    $dentroDoPrazo = ($expiraTs >= time());
+                }
 
                 if (!$user || empty($user['tokenRecuperacao'])) {
                     $mensagemErro = "Nenhuma solicitação de redefinição ativa foi encontrada para este usuário.";
-                    mysqli_close($conexao);
-                } elseif (!hash_equals($user['tokenRecuperacao'], $codigoHash)) {
-                    $mensagemErro = "Código de verificação incorreto. Confira o código de 6 dígitos enviado.";
-                    mysqli_close($conexao);
-                } elseif ((int)$user['dentroDoPrazo'] !== 1) {
+                    if ($conexao instanceof \mysqli) mysqli_close($conexao);
+                } elseif (!hash_equals((string)$user['tokenRecuperacao'], $codigoHash)) {
+                    $mensagemErro = "Código de verificação incorreto. Confira o código de 6 dígitos enviado para o seu e-mail.";
+                    if ($conexao instanceof \mysqli) mysqli_close($conexao);
+                } elseif (!$dentroDoPrazo) {
                     $mensagemErro = "Este código de recuperação expirou (validade de 30 minutos). Solicite um novo código.";
-                    mysqli_close($conexao);
+                    if ($conexao instanceof \mysqli) mysqli_close($conexao);
                 } else {
                     $novoHash = password_hash($novaSenha, PASSWORD_DEFAULT);
-                    $stmtUpd = mysqli_prepare($conexao, "UPDATE usuario SET senhaUsuario = ?, tokenRecuperacao = NULL, expiraRecuperacao = NULL WHERE idUsuario = ?");
-                    mysqli_stmt_bind_param($stmtUpd, "si", $novoHash, $user['idUsuario']);
+                    $stmtUpd = mvm_db_prepare($conexao, "UPDATE usuario SET senhaUsuario = ?, tokenRecuperacao = NULL, expiraRecuperacao = NULL WHERE idUsuario = ?");
+                    mvm_db_stmt_bind_param($stmtUpd, "si", $novoHash, $user['idUsuario']);
 
-                    if (mysqli_stmt_execute($stmtUpd)) {
-                        mysqli_stmt_close($stmtUpd);
-                        mysqli_close($conexao);
+                    if (mvm_db_stmt_execute($stmtUpd)) {
+                        if ($stmtUpd instanceof \mysqli_stmt) mysqli_stmt_close($stmtUpd);
+                        if ($conexao instanceof \mysqli) mysqli_close($conexao);
 
                         unset($_SESSION['login_tentativas'], $_SESSION['login_bloqueado_ate'], $_SESSION['flash_recuperacao']);
                         $_SESSION['flash_login'] = [
@@ -73,8 +81,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         exit;
                     } else {
                         $mensagemErro = "Erro ao atualizar a senha no banco de dados. Tente novamente.";
-                        mysqli_stmt_close($stmtUpd);
-                        mysqli_close($conexao);
+                        if ($stmtUpd instanceof \mysqli_stmt) mysqli_stmt_close($stmtUpd);
+                        if ($conexao instanceof \mysqli) mysqli_close($conexao);
                     }
                 }
             }
