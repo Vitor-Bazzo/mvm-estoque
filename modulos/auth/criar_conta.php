@@ -111,7 +111,7 @@ require_once __DIR__ . "/../../templates/header.php";
 
             <div class="form-group">
                 <label for="password">Senha de Acesso *</label>
-                <input type="password" id="password" name="senha" required placeholder="Mínimo de 6 caracteres">
+                <input type="password" id="password" name="senha" required minlength="8" placeholder="Mínimo 8 caracteres">
             </div>
 
             <div class="form-group">

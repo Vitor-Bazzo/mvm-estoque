@@ -26,8 +26,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $mensagemErro = "Preencha todos os campos obrigatórios.";
         } elseif (strlen($codigo) !== 6) {
             $mensagemErro = "O código de verificação deve conter exatamente 6 dígitos.";
-        } elseif (strlen($novaSenha) < 6) {
-            $mensagemErro = "A nova senha deve ter no mínimo 6 caracteres.";
+        } elseif (strlen($novaSenha) < 8) {
+            $mensagemErro = "A nova senha deve ter no mínimo 8 caracteres.";
         } elseif ($novaSenha !== $confirmarSenha) {
             $mensagemErro = "As senhas digitadas não coincidem.";
         } else {
@@ -132,12 +132,12 @@ require_once __DIR__ . "/../../templates/header.php";
 
             <div class="form-group">
                 <label for="nova_senha">Nova Senha de Acesso *</label>
-                <input type="password" id="nova_senha" name="nova_senha" placeholder="Mínimo de 6 caracteres" required>
+                <input type="password" id="nova_senha" name="nova_senha" minlength="8" placeholder="Mínimo 8 caracteres" required>
             </div>
 
             <div class="form-group">
                 <label for="confirmar_senha">Confirmar Nova Senha *</label>
-                <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Digite a nova senha novamente" required>
+                <input type="password" id="confirmar_senha" name="confirmar_senha" minlength="8" placeholder="Digite a nova senha novamente" required>
             </div>
 
             <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 14px; margin-top: 6px;">
@@ -156,8 +156,8 @@ require_once __DIR__ . "/../../templates/header.php";
     function validarConfirmacao(e) {
         const s1 = document.getElementById('nova_senha').value;
         const s2 = document.getElementById('confirmar_senha').value;
-        if (s1.length < 6) {
-            alert('A nova senha deve ter pelo menos 6 caracteres.');
+        if (s1.length < 8) {
+            alert('A nova senha deve ter pelo menos 8 caracteres.');
             e.preventDefault();
             return false;
         }
